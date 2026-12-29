@@ -1,0 +1,3815 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#08040d" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Kişiye Özel Sürpriz Stüdyosu ✨</title>
+<meta name="description" content="Aç, sesi aç ve ekrana hafifçe üfle 🌸" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Senin için küçük bir sürpriz var ✨" />
+<meta property="og:description" content="Aç, sesi aç ve ekrana hafifçe üfle 🌸" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Senin için küçük bir sürpriz var ✨" />
+<meta name="twitter:description" content="Aç, sesi aç ve ekrana hafifçe üfle 🌸" />
+<style>
+  #app {
+    --bg-deep: #07030c;
+    --bg-mid: #13071f;
+    --bg-glow: rgba(255, 130, 182, 0.16);
+    --panel-bg: rgba(16, 10, 25, 0.90);
+    --panel-border: rgba(255, 182, 213, 0.20);
+    --panel-border-strong: rgba(255, 182, 213, 0.42);
+    --text-main: #fff5f9;
+    --text-muted: rgba(255, 226, 239, 0.68);
+    --accent: #ff85b8;
+    --accent-strong: #ff5c9e;
+    --accent-soft: rgba(255, 133, 184, 0.20);
+    --code-kw: #ff7ab8;
+    --code-fn: #ffd1e6;
+    --code-str: #f7b2ff;
+    --code-num: #ffb86c;
+    --code-cmt: rgba(226, 195, 214, 0.45);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #07030c;
+    color: #fff5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  #app {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    color: var(--text-main);
+    background:
+      radial-gradient(circle at 60% 36%, var(--bg-glow) 0%, transparent 58%),
+      radial-gradient(circle at 22% 76%, rgba(168, 85, 247, 0.09) 0%, transparent 50%),
+      linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 74%, #040207 100%);
+    transition: background 0.6s ease;
+  }
+
+  /* Chat Illusion Background Layer */
+  #chatLayer {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(64px + var(--safe-top)) 14px calc(92px + var(--safe-bottom));
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.98);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    z-index: 2;
+  }
+
+  #chatLayer.active { opacity: 1; transform: scale(1); }
+
+  .chat-phone {
+    width: min(430px, 95vw);
+    height: min(650px, 100%);
+    background: rgba(13, 10, 20, 0.92);
+    border: 1px solid var(--panel-border);
+    border-radius: 26px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chat-header { display: flex; align-items: center; gap: 11px; padding: 13px 16px; background: rgba(24, 16, 35, 0.95); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+  .chat-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #a855f7); display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 0 14px var(--accent-soft); }
+  .chat-contact { flex: 1; min-width: 0; }
+  .chat-contact-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .chat-contact-status { font-size: 12px; color: var(--accent); margin-top: 1px; }
+  .chat-body { flex: 1; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255, 133, 184, 0.05), transparent 65%), rgba(9, 7, 15, 0.85); }
+  .bubble { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 13px; line-height: 1.42; position: relative; }
+  .bubble.incoming { align-self: flex-start; background: rgba(31, 24, 44, 0.92); border: 1px solid rgba(255, 255, 255, 0.06); border-bottom-left-radius: 5px; color: rgba(255, 242, 248, 0.92); }
+  .bubble.outgoing { align-self: flex-end; background: linear-gradient(135deg, rgba(94, 32, 68, 0.92), rgba(62, 22, 58, 0.94)); border: 1px solid var(--panel-border); border-bottom-right-radius: 5px; color: #fff6fa; }
+  .bubble-time { display: inline-block; font-size: 11px; color: rgba(255, 230, 242, 0.48); margin-left: 8px; float: right; margin-top: 3px; }
+  .chat-stage-card { align-self: flex-end; width: min(290px, 84%); flex: 1; min-height: 190px; max-height: 268px; border-radius: 18px; border-bottom-right-radius: 6px; background: rgba(8, 4, 14, 0.85); border: 1px solid var(--panel-border-strong); padding: 8px 11px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: inset 0 0 28px rgba(255, 133, 184, 0.07); }
+  .stage-badge { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text-muted); }
+  .stage-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255, 226, 239, 0.55); }
+  .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 10px 13px; background: rgba(20, 14, 30, 0.96); border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  .chat-input-pill { flex: 1; padding: 8px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: rgba(255, 230, 242, 0.42); font-size: 12.5px; }
+
+  /* Main Interactive Canvas */
+  #sceneCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 5;
+  }
+
+  /* Optional Subtitle / Dedication under Settled Message */
+  #dedicationOverlay {
+    position: fixed;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, 8px);
+    z-index: 6;
+    pointer-events: none;
+    text-align: center;
+    font-size: clamp(13px, 2.2vw, 17px);
+    font-weight: 500;
+    letter-spacing: 0.10em;
+    color: var(--text-muted);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    max-width: 88vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #dedicationOverlay.visible { opacity: 0.95; transform: translate(-50%, 0); }
+
+  /* =========================================================
+     MULTI-STEP SURPRISE JOURNEY OVERLAY (FOR RECIPIENT & PREVIEW)
+     ========================================================= */
+  #journeyOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 45%, rgba(22, 10, 34, 0.80) 0%, rgba(5, 2, 10, 0.95) 100%);
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+
+  #journeyOverlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .exit-preview-pill {
+    position: fixed;
+    top: calc(14px + var(--safe-top));
+    left: calc(14px + var(--safe-left));
+    z-index: 65;
+    display: none;
+  }
+
+  body.previewing-surprise:not(.recipient-mode) .exit-preview-pill {
+    display: inline-flex;
+  }
+
+  .journey-card {
+    width: min(430px, 92vw);
+    background: rgba(18, 10, 29, 0.93);
+    border: 1px solid var(--panel-border-strong);
+    border-radius: 28px;
+    padding: 30px 24px 26px;
+    text-align: center;
+    box-shadow: 0 26px 80px rgba(0, 0, 0, 0.80), 0 0 40px var(--accent-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    transform: translateY(0) scale(1);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  }
+
+  .journey-card.switching { opacity: 0; transform: translateY(12px) scale(0.96); }
+
+  .seal-orb {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25), var(--accent-soft) 60%, rgba(168, 85, 247, 0.2));
+    border: 1px solid var(--panel-border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 0 28px var(--accent-soft);
+    animation: gentlePulse 2.6s ease-in-out infinite;
+  }
+
+  @keyframes gentlePulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 22px var(--accent-soft); }
+    50% { transform: scale(1.06); box-shadow: 0 0 36px rgba(255, 133, 184, 0.44); }
+  }
+
+  .journey-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--panel-border); color: var(--accent); font-size: 12px; font-weight: 600; }
+  .journey-title { font-size: clamp(19px, 4.6vw, 23px); font-weight: 700; line-height: 1.32; color: #fff7fb; }
+  .journey-desc { font-size: 14px; line-height: 1.58; color: var(--text-muted); max-width: 35ch; }
+  .journey-steps-dots { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+  .journey-steps-dots span { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); transition: width 0.28s ease, background 0.28s ease; }
+  .journey-steps-dots span.active { width: 22px; background: var(--accent); }
+
+  .journey-cta {
+    appearance: none;
+    border: 1px solid var(--panel-border-strong);
+    background: linear-gradient(135deg, rgba(255, 118, 176, 0.40), rgba(168, 85, 247, 0.34));
+    color: #ffffff;
+    height: 48px;
+    padding: 0 28px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 24px var(--accent-soft);
+    transition: transform 0.16s ease, border-color 0.2s ease;
+  }
+
+  .journey-cta:hover { border-color: #fff; }
+  .journey-cta:active { transform: scale(0.96); }
+
+  /* =========================================================
+     YOUTUBE & SPOTIFY FLOATING MINI-PLAYER DOCKS
+     ========================================================= */
+  #ytDock, #spotifyDock {
+    position: fixed;
+    left: calc(14px + var(--safe-left));
+    bottom: calc(84px + var(--safe-bottom));
+    z-index: 46;
+    background: rgba(16, 10, 26, 0.95);
+    border: 1px solid var(--panel-border-strong);
+    border-radius: 16px;
+    padding: 7px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.75), 0 0 22px var(--accent-soft);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+
+  #spotifyDock {
+    border-color: rgba(30, 215, 96, 0.45);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.78), 0 0 22px rgba(30, 215, 96, 0.16);
+  }
+
+  #ytDock.active, #spotifyDock.active { display: flex; }
+
+  /* Slide gently to left edge without shrinking iframe <200px so YouTube/Spotify never pauses audio! */
+  #ytDock.tucked, #spotifyDock.tucked {
+    transform: translateX(calc(-100% + 44px));
+  }
+
+  #spotifyFrameWrap {
+    width: 280px;
+    min-height: 80px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #121212;
+  }
+
+  .yt-dock-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px;
+    font-size: 11.5px;
+    color: #ffe4f1;
+    font-weight: 600;
+  }
+
+  .yt-mini-btn {
+    background: rgba(255, 133, 184, 0.18);
+    border: 1px solid var(--panel-border-strong);
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #ytFrameWrap {
+    width: 224px;
+    height: 126px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  /* =========================================================
+     SECRET KEEPSAKE LETTER MODAL & SHARE LINK MODAL
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 52;
+    background: rgba(5, 2, 11, 0.76);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.32s ease, visibility 0.32s ease;
+  }
+
+  .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+  .modal-card {
+    width: min(450px, 94vw);
+    max-height: 86vh;
+    overflow-y: auto;
+    background:
+      radial-gradient(circle at 85% 12%, var(--accent-soft), transparent 52%),
+      rgba(19, 11, 31, 0.97);
+    border: 1px solid var(--panel-border-strong);
+    border-radius: 26px;
+    padding: 26px 22px 22px;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 38px var(--accent-soft);
+    position: relative;
+    transform: translateY(14px) scale(0.96);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .letter-icon { font-size: 28px; margin-bottom: 10px; }
+  .letter-salutation { font-size: 19px; font-weight: 700; color: #fff6fa; margin-bottom: 12px; }
+  .letter-body { font-size: 14.5px; line-height: 1.68; color: rgba(255, 236, 245, 0.92); white-space: pre-line; user-select: text; -webkit-user-select: text; }
+  .letter-sign { margin-top: 18px; text-align: right; font-size: 14px; font-weight: 600; color: var(--accent); font-style: italic; }
+
+  .share-url-box {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--panel-border-strong);
+    background: rgba(0, 0, 0, 0.35);
+    color: #ffd8ea;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    margin: 12px 0;
+    word-break: break-all;
+    max-height: 76px;
+    overflow-y: auto;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
+  .share-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 8px;
+  }
+
+  .whatsapp-btn {
+    grid-column: span 2;
+    appearance: none;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.32), rgba(21, 128, 61, 0.38));
+    color: #fff;
+    height: 44px;
+    border-radius: 13px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  /* Top Navigation Controls */
+  .top-bar {
+    position: fixed;
+    top: calc(12px + var(--safe-top));
+    left: calc(12px + var(--safe-left));
+    right: calc(12px + var(--safe-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .bar-group { display: flex; align-items: center; gap: 7px; pointer-events: auto; }
+
+  .pill-btn {
+    appearance: none;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    color: var(--text-main);
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+    white-space: nowrap;
+  }
+
+  .pill-btn:hover { border-color: var(--panel-border-strong); background: rgba(28, 17, 42, 0.94); }
+  .pill-btn:active { transform: scale(0.96); }
+  .pill-btn.icon-only { width: 38px; padding: 0; }
+  .pill-btn.active { border-color: var(--accent); background: rgba(58, 22, 48, 0.92); box-shadow: 0 0 18px var(--accent-soft); }
+  .pill-btn.highlight-cta {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(255, 118, 176, 0.34), rgba(168, 85, 247, 0.28));
+    font-weight: 600;
+  }
+
+  .mic-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.4); transition: transform 0.08s linear, background 0.2s ease; }
+  .pill-btn.listening .mic-dot { background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+
+  /* Music Popover */
+  .music-menu-wrap { position: relative; }
+  #musicDropdown {
+    position: absolute; top: 46px; right: 0; width: 235px;
+    background: rgba(18, 11, 29, 0.97); border: 1px solid var(--panel-border-strong);
+    border-radius: 16px; padding: 7px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+    display: flex; flex-direction: column; gap: 4px; opacity: 0; visibility: hidden;
+    transform: translateY(-6px); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease; z-index: 30;
+  }
+  #musicDropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+  .music-opt { appearance: none; border: 1px solid transparent; background: transparent; color: var(--text-main); padding: 8px 10px; border-radius: 11px; font-size: 12.5px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .music-opt:hover { background: rgba(255, 255, 255, 0.06); }
+  .music-opt.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  /* Live ufle.py Terminal */
+  #codePanel {
+    position: fixed; left: calc(14px + var(--safe-left)); bottom: calc(84px + var(--safe-bottom));
+    width: min(335px, calc(100vw - 28px)); background: rgba(11, 7, 18, 0.88);
+    border: 1px solid var(--panel-border); border-radius: 16px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55); z-index: 15; overflow: hidden;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  #codePanel.hidden { opacity: 0; pointer-events: none; transform: translateY(14px) scale(0.97); }
+  .code-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(255, 255, 255, 0.035); border-bottom: 1px solid rgba(255, 255, 255, 0.07); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-muted); }
+  .code-dots { display: flex; align-items: center; gap: 5px; }
+  .code-dots span { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .code-dots span:nth-child(1) { background: #ff5f56; }
+  .code-dots span:nth-child(2) { background: #ffbd2e; }
+  .code-dots span:nth-child(3) { background: #27c93f; }
+  .code-phase-tag { padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; }
+  .code-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 2px 4px; }
+  .code-progress { height: 2px; width: 100%; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+  .code-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #e879f9); transition: width 0.12s linear; }
+  .code-body { max-height: 135px; overflow-y: auto; padding: 8px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.5; scrollbar-width: none; }
+  .code-body::-webkit-scrollbar { display: none; }
+  .code-block { padding: 3px 12px; border-left: 2px solid transparent; opacity: 0.46; transition: opacity 0.25s ease, background 0.25s ease; white-space: pre; }
+  .code-block.active { opacity: 1; border-left-color: var(--accent); background: rgba(255, 133, 184, 0.09); }
+  .kw { color: var(--code-kw); font-weight: 600; }
+  .fn { color: var(--code-fn); font-weight: 600; }
+  .st { color: var(--code-str); }
+  .nm { color: var(--code-num); }
+  .cm { color: var(--code-cmt); font-style: italic; }
+
+  /* Bottom Action Bar */
+  .bottom-bar {
+    position: fixed; left: 50%; bottom: calc(18px + var(--safe-bottom)); transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    z-index: 20; pointer-events: none; width: min(94vw, 490px);
+  }
+  .hint-text { font-size: 12px; color: var(--text-muted); text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+  .action-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px; pointer-events: auto; }
+  .blow-btn {
+    appearance: none; border: 1px solid var(--panel-border-strong);
+    background: linear-gradient(135deg, rgba(255, 118, 176, 0.28), rgba(168, 85, 247, 0.24));
+    background-color: rgba(20, 11, 30, 0.9); color: #fff7fb; height: 46px; padding: 0 22px;
+    border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 24px var(--accent-soft);
+    transition: transform 0.15s ease, border-color 0.25s ease;
+  }
+  .blow-btn:hover { border-color: var(--accent); }
+  .blow-btn:active, .blow-btn.pressing { transform: scale(0.95); }
+
+  .letter-reveal-btn {
+    appearance: none; border: 1px solid var(--accent);
+    background: linear-gradient(135deg, rgba(255, 92, 158, 0.42), rgba(192, 132, 252, 0.34));
+    color: #ffffff; height: 46px; padding: 0 20px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; display: none; align-items: center; justify-content: center; gap: 7px;
+    cursor: pointer; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 26px rgba(255, 133, 184, 0.45);
+    animation: gentlePulse 2.2s ease-in-out infinite;
+  }
+  .letter-reveal-btn.visible { display: inline-flex; }
+
+  .breath-meter-wrap { width: 140px; height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; opacity: 0; transition: opacity 0.3s ease; }
+  .breath-meter-wrap.visible { opacity: 1; }
+  .breath-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4ade80, var(--accent), #f472b6); transition: width 0.06s linear; }
+
+  /* =========================================================
+     FULL CREATOR STUDIO DRAWER (WITH PRESETS FOR EVERY FIELD)
+     ========================================================= */
+  #settingsBackdrop { position: fixed; inset: 0; background: rgba(3, 1, 7, 0.55); z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.28s ease; }
+  #settingsBackdrop.open { opacity: 1; pointer-events: auto; }
+
+  #settingsDrawer {
+    position: fixed;
+    top: calc(10px + var(--safe-top));
+    right: calc(10px + var(--safe-right));
+    bottom: calc(10px + var(--safe-bottom));
+    width: min(430px, calc(100vw - 20px));
+    background: rgba(15, 9, 25, 0.97);
+    border: 1px solid var(--panel-border-strong);
+    border-radius: 22px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+
+  #settingsDrawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 133, 184, 0.05);
+  }
+
+  .drawer-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .drawer-subtitle { font-size: 11.5px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+  .drawer-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: var(--text-main); cursor: pointer; font-size: 14px; flex-shrink: 0; }
+
+  .drawer-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 9px 12px 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .d-tab {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    padding: 7px 4px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .d-tab.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #fff;
+  }
+
+  .drawer-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tab-pane { display: none; flex-direction: column; gap: 15px; }
+  .tab-pane.active { display: flex; }
+
+  .studio-section {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 15px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  .field-label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: #ffe4f1; }
+  .field-hint { font-size: 11px; color: var(--text-muted); line-height: 1.38; }
+  .field-val { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+  .text-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--panel-border);
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--text-main);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .text-input:focus { border-color: var(--accent); background: rgba(0, 0, 0, 0.42); }
+
+  .example-label {
+    font-size: 11px;
+    color: rgba(255, 196, 224, 0.65);
+    margin-top: 1px;
+  }
+
+  .preset-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .chip {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.045);
+    color: rgba(255, 236, 245, 0.88);
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.25;
+    transition: all 0.15s ease;
+  }
+
+  .chip:hover, .chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #fff;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+  .choice-card {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--text-main);
+    padding: 9px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .choice-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .theme-swatch { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.3); }
+
+  .seed-pair-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .char-box-input {
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 7px;
+  }
+
+  .yt-status-box {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.42;
+  }
+
+  .yt-status-box.ok { border-color: rgba(74, 222, 128, 0.4); color: #bbf7d0; }
+  .yt-status-box.warn { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+
+  .song-results {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 195px;
+    overflow-y: auto;
+    margin-top: 2px;
+  }
+
+  .song-item {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    border-radius: 11px;
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .song-item:hover, .song-item.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .song-cover {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .song-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .song-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .song-artist {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .song-play-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 133, 184, 0.14);
+    flex-shrink: 0;
+  }
+
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; cursor: pointer; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12.5px; color: rgba(255, 240, 247, 0.92); }
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-toggle { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.14); border-radius: 999px; cursor: pointer; transition: 0.22s; }
+  .slider-toggle::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: 0.22s; }
+  .switch input:checked + .slider-toggle { background: var(--accent); }
+  .switch input:checked + .slider-toggle::before { transform: translateX(18px); }
+
+  .drawer-footer {
+    padding: 11px 16px 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(11, 6, 19, 0.96);
+  }
+
+  .action-card-btn {
+    appearance: none;
+    border: 1px solid var(--panel-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .action-card-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .action-card-btn.primary {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(255, 118, 176, 0.38), rgba(168, 85, 247, 0.32));
+    border-color: var(--accent);
+    font-size: 13px;
+    height: 44px;
+  }
+
+  #toast {
+    position: fixed;
+    top: calc(60px + var(--safe-top));
+    left: 50%;
+    transform: translate(-50%, -12px);
+    background: rgba(20, 12, 32, 0.96);
+    border: 1px solid var(--accent);
+    color: #fff5f9;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Recipient Mode: Hides ALL Creator / Editing Controls so Recipient Only Sees Pure Surprise */
+  body.recipient-mode #studioGroup,
+  body.recipient-mode #codePanel,
+  body.recipient-mode #shareGiftBtn,
+  body.recipient-mode #settingsBtn,
+  body.recipient-mode .exit-preview-pill {
+    display: none !important;
+  }
+
+  /* ---------------------------------------------------------
+     ALT GÜVENLİ ALAN (Cloudflare Pages'te rozet yok: 20px; Netlify'da rozet üstü: 64px)
+     --------------------------------------------------------- */
+  #app { --badge-safe: 20px; }
+  body.netlify-host #app { --badge-safe: 64px; }
+  .bottom-bar { bottom: calc(var(--badge-safe) + var(--safe-bottom)); }
+  #settingsDrawer { bottom: calc(12px + var(--safe-bottom)); }
+  body.netlify-host #settingsDrawer { bottom: calc(var(--badge-safe) + var(--safe-bottom)); }
+  #ytDock, #spotifyDock { bottom: calc(var(--badge-safe) + 72px + var(--safe-bottom)); }
+  #codePanel { bottom: calc(var(--badge-safe) + 72px + var(--safe-bottom)); }
+
+  /* "Düzenlemeye Dön" yalnızca önizleme sırasında görünür (.pill-btn display kuralını ezer) */
+  body:not(.previewing-surprise) .exit-preview-pill,
+  body.recipient-mode .exit-preview-pill { display: none !important; }
+  /* Önizlemede stüdyo düğmeleri gizlenir; "Düzenlemeye Dön" onların yerine geçer */
+  body.previewing-surprise #studioGroup { display: none !important; }
+  .pill-btn .mobile-icon { display: none; }
+
+  @media (max-width: 880px) {
+    .hide-mobile-label { display: none; }
+    .top-bar { gap: 6px; }
+    .bar-group { gap: 5px; }
+    .pill-btn { height: 36px; padding: 0 10px; font-size: 12px; }
+    .pill-btn .mobile-icon { display: inline; }
+    /* Alıcı modunda ve önizlemede sol menü gizli olduğu için "Mikrofonu Aç" yazısı telefonda da açıkça görünsün */
+    body.recipient-mode #micLabel,
+    body.previewing-surprise #micLabel { display: inline; }
+    body.recipient-mode #micBtn .mobile-icon,
+    body.previewing-surprise #micBtn .mobile-icon { display: none; }
+    #codePanel { width: min(295px, calc(100vw - 24px)); }
+    .code-body { max-height: 100px; }
+    .action-row { gap: 7px; }
+    .blow-btn, .letter-reveal-btn { height: 44px; padding: 0 16px; font-size: 13px; }
+  }
+
+  @media (max-width: 420px) {
+    #codeToggleBtn { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Exit Preview Button (Only shown to creator while testing full journey) -->
+  <button class="pill-btn active exit-preview-pill" id="exitPreviewBtn" type="button">
+    <span>✏️</span>
+    <span>Düzenlemeye Dön</span>
+  </button>
+
+  <!-- Chat Illusion Mode Background -->
+  <div id="chatLayer" aria-hidden="true">
+    <div class="chat-phone">
+      <div class="chat-header">
+        <div class="chat-avatar">🌸</div>
+        <div class="chat-contact">
+          <div class="chat-contact-name" id="chatContactName">Sevdiklerin ❤️</div>
+          <div class="chat-contact-status">çevrimiçi</div>
+        </div>
+      </div>
+      <div class="chat-body">
+        <div class="bubble incoming">
+          Bana ne hazırladın öyle? Merak ettim 😊
+          <span class="bubble-time">21:40</span>
+        </div>
+        <div class="bubble outgoing">
+          Bu çiçekte tek bir fotoğraf bile yok; her tohumu senin için yazılan kodun harfleri...
+          <span class="bubble-time">21:41 ✓✓</span>
+        </div>
+        <div class="chat-stage-card" id="chatFlowerBox">
+          <div class="stage-badge">
+            <span>🐍</span>
+            <span>ufle.py · 1650 kod tohumu</span>
+          </div>
+          <div class="stage-footer">
+            <span>🌬️ Ekrana hafifçe üfle...</span>
+            <span>21:42 ✓✓</span>
+          </div>
+        </div>
+        <div class="bubble outgoing">
+          Ekrana bi üfle, bak ne yazıyor 🌬️✨
+          <span class="bubble-time">21:42 ✓✓</span>
+        </div>
+      </div>
+      <div class="chat-input-bar">
+        <div class="chat-input-pill">Mesaj yazın...</div>
+        <span style="opacity:0.55;font-size:16px;">🎙️</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main 60 FPS Canvas -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Optional Subtitle / Dedication Line -->
+  <div id="dedicationOverlay"></div>
+
+  <!-- Multi-Step Guided Surprise Journey Overlay -->
+  <div id="journeyOverlay" class="hidden">
+    <div class="journey-card" id="journeyCard">
+      <div class="seal-orb" id="journeyOrb">💌</div>
+      <div class="journey-badge" id="journeyBadge">Senin İçin Özel Hazırlandı ✨</div>
+      <h1 class="journey-title" id="journeyTitle">Sana küçük bir sır var...</h1>
+      <p class="journey-desc" id="journeyDesc">Burada tek bir fotoğraf bile yok; göreceğin her şey senin için satır satır kodlandı.</p>
+      <div class="journey-steps-dots" id="journeyDots">
+        <span class="active"></span>
+        <span></span>
+        <span></span>
+      </div>
+      <button class="journey-cta" id="journeyNextBtn" type="button">
+        <span id="journeyBtnIcon">✨</span>
+        <span id="journeyBtnText">Sürprizi Aç</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating YouTube Mini-Player Dock (224x126 visible viewport for YouTube compliance) -->
+  <div id="ytDock">
+    <div class="yt-dock-bar">
+      <span id="ytDockStatus">🎵 YouTube Şarkısı</span>
+      <div style="display:flex;gap:4px;">
+        <button class="yt-mini-btn" id="ytPlayPauseBtn" type="button" title="Oynat / Duraklat">▶/❚❚</button>
+        <button class="yt-mini-btn" id="ytToggleVideoBtn" type="button" title="Kenara Gizle / Göster">Kenara Al</button>
+      </div>
+    </div>
+    <div id="ytFrameWrap"></div>
+  </div>
+
+  <!-- Floating Official Spotify Mini-Player Dock -->
+  <div id="spotifyDock">
+    <div class="yt-dock-bar">
+      <span id="spotifyDockStatus" style="color:#bbf7d0;">🟢 Spotify Şarkısı</span>
+      <div style="display:flex;gap:4px;">
+        <button class="yt-mini-btn" id="spotifyToggleDockBtn" type="button" title="Kenara Gizle / Göster">Kenara Al</button>
+      </div>
+    </div>
+    <div id="spotifyFrameWrap"></div>
+  </div>
+
+  <!-- Final Secret Letter Modal -->
+  <div class="modal-backdrop" id="letterBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="letterCloseBtn" type="button" aria-label="Kapat">✕</button>
+      <div class="letter-icon">💌</div>
+      <div class="letter-salutation" id="letterSalutationView" style="display:none;"></div>
+      <div class="letter-body" id="letterBodyView"></div>
+      <div class="letter-sign" id="letterSignView"></div>
+    </div>
+  </div>
+
+  <!-- Share Personalized Gift Link Modal -->
+  <div class="modal-backdrop" id="shareModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="shareModalCloseBtn" type="button" aria-label="Kapat">✕</button>
+      <div class="letter-icon">🎁</div>
+      <div class="letter-salutation" style="margin-bottom:6px;">Kişiye Özel Sürpriz Linkin Hazır!</div>
+      <p class="field-hint">Bu linki gönderdiğin kişi hiçbir düzenleme menüsünü görmez; doğrudan seçtiğin şarkı, yönlendirme adımları, gökyüzü mesajı ve gizli notunla karşılaşır.</p>
+      <div class="share-url-box" id="generatedUrlBox"></div>
+      <div class="share-btn-grid">
+        <a class="whatsapp-btn" id="whatsappShareLink" href="#" target="_blank" rel="noopener noreferrer">
+          <span>💬</span>
+          <span>WhatsApp ile Gönder</span>
+        </a>
+        <button class="action-card-btn" id="modalCopyBtn" type="button">
+          <span>📋</span>
+          <span>Linki Kopyala</span>
+        </button>
+        <button class="action-card-btn" id="modalPreviewBtn" type="button">
+          <span>🎬</span>
+          <span>Alıcı Gözüyle Test Et</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Controls -->
+  <div class="top-bar">
+    <div class="bar-group" id="studioGroup">
+      <button class="pill-btn highlight-cta" id="settingsBtn" type="button" title="Tüm Yazıları, Müziği ve Sürprizi Özelleştir">
+        <span>✏️</span>
+        <span class="hide-mobile-label">Sürprizi Özelleştir</span>
+        <span class="mobile-icon">Özelleştir</span>
+      </button>
+      <button class="pill-btn" id="previewJourneyBtn" type="button" title="Alıcı Gözüyle Baştan Test Et">
+        <span>🎬</span>
+        <span class="hide-mobile-label">Baştan Önizle</span>
+      </button>
+      <button class="pill-btn" id="codeToggleBtn" type="button" title="Canlı ufle.py Kodunu Göster/Gizle">
+        <span>&lt;/&gt;</span>
+        <span class="hide-mobile-label">ufle.py</span>
+      </button>
+    </div>
+
+    <div class="bar-group" style="margin-left:auto;">
+      <button class="pill-btn" id="micBtn" type="button" title="Gerçek Mikrofonla Üflemeyi Algıla">
+        <span class="mic-dot" id="micDot"></span>
+        <span class="mobile-icon">🎙️</span>
+        <span class="hide-mobile-label" id="micLabel">Mikrofonu Aç</span>
+      </button>
+
+      <div class="music-menu-wrap">
+        <button class="pill-btn active" id="musicBtn" type="button" title="Arka Plan Fon Şarkısı">
+          <span id="musicIcon">🎹</span>
+          <span class="hide-mobile-label" id="musicShortLabel">Piyano</span>
+        </button>
+        <div id="musicDropdown">
+          <button class="music-opt active" type="button" data-track="piano">🎹 Romantik Gece Piyanosu</button>
+          <button class="music-opt" type="button" data-track="musicbox">🎶 Yıldızlı Müzik Kutusu</button>
+          <button class="music-opt" type="button" data-track="guitar">🎸 Akustik Akşam Esintisi</button>
+          <button class="music-opt" type="button" data-track="ambient">🌙 Rüya Yıldız Tozu (Lo-Fi)</button>
+          <button class="music-opt" type="button" data-track="spotify" id="spotifyTrackOpt" style="display:none;">🟢 Spotify Şarkısı</button>
+          <button class="music-opt" type="button" data-track="youtube" id="ytTrackOpt" style="display:none;">🎬 YouTube Şarkısı</button>
+          <button class="music-opt" type="button" data-track="custom" id="customTrackOpt" style="display:none;">🔗 Özel MP3 Şarkı</button>
+          <button class="music-opt" type="button" data-track="off">🔇 Müziği Kapat</button>
+        </div>
+      </div>
+
+      <button class="pill-btn highlight-cta" id="shareGiftBtn" type="button" title="Kişiye Özel Link Oluştur ve Paylaş">
+        <span>🎁</span>
+        <span class="hide-mobile-label">Linki Paylaş</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Live ufle.py Code Terminal -->
+  <div id="codePanel" class="hidden">
+    <div class="code-header">
+      <div class="code-dots">
+        <span></span><span></span><span></span>
+        <strong style="margin-left:6px;color:#fff0f7;">ufle.py</strong>
+      </div>
+      <span class="code-phase-tag" id="codePhaseTag">karahindiba()</span>
+      <button class="code-close" id="codeCloseBtn" type="button" aria-label="Kapat">✕</button>
+    </div>
+    <div class="code-progress"><div class="code-progress-bar" id="codeProgressBar"></div></div>
+    <div class="code-body" id="codeBody">
+      <div class="code-block active" data-phase="idle"><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="cm"># Her tohum kendi kodunun bir harfi</span>
+<span class="kw">def</span> <span class="fn">karahindiba</span>(n=<span class="nm">1650</span>, altin_aci=<span class="nm">2.39996</span>):
+    i = np.arange(n)
+    r = np.sqrt(i / n) * kure_yaricap
+    <span class="kw">return</span> np.cos(i * altin_aci) * r</div>
+      <div class="code-block" data-phase="breeze"><span class="kw">def</span> <span class="fn">esinti</span>(sap_acisi, nefes_siddeti):
+    <span class="cm"># Nefes gelince sap rüzgârla eğilir</span>
+    ivme = nefes_siddeti * <span class="nm">0.42</span> - sap_acisi * <span class="nm">0.08</span>
+    <span class="kw">return</span> sap_acisi + ivme</div>
+      <div class="code-block" data-phase="blowing"><span class="kw">def</span> <span class="fn">ufle</span>(tohumlar, ruzgar):
+    <span class="cm"># Dalda kalan 2 özel tohum hariç küfeler uçar</span>
+    kopan = tohumlar.x_kure &lt; ruzgar.esik
+    tohumlar[kopan].hiz += türbülans(ruzgar)</div>
+      <div class="code-block" data-phase="settled"><span class="kw">def</span> <span class="fn">yaziya_kon</span>(tohumlar, mesaj=<span class="st">"İYİ Kİ VARSIN"</span>):
+    <span class="cm"># Uçuşan harfler cümlenin kalbine yerleşir</span>
+    hedef = organik_harf_maskesi(mesaj, pembe=<span class="kw">True</span>)
+    tohumlar.konum += (hedef - tohumlar.konum) * <span class="nm">0.12</span></div>
+      <div class="code-block" data-phase="returning"><span class="kw">def</span> <span class="fn">geri_don</span>(tohumlar, cicek_merkezi):
+    <span class="cm"># Küfeler tekrar karahindibaya toplanır</span>
+    tohumlar.hedef = fibonacci_kuresi(cicek_merkezi)</div>
+    </div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="bottom-bar">
+    <div class="hint-text" id="hintText">Mikrofonu açıp ekrana üfle, parmağınla kaydır veya butona basılı tut</div>
+    <div class="breath-meter-wrap" id="breathMeterWrap"><div class="breath-meter-fill" id="breathMeterFill"></div></div>
+    <div class="action-row">
+      <button class="blow-btn" id="blowBtn" type="button">
+        <span id="blowBtnIcon">🌬️</span>
+        <span id="blowBtnLabel">Ekrana Üfle</span>
+      </button>
+      <button class="letter-reveal-btn" id="openLetterBtn" type="button">
+        <span>💌</span>
+        <span id="openLetterBtnLabel">Sana Özel Notu Aç</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CREATOR STUDIO DRAWER (OPENS FOR SENDER TO CUSTOMIZE ALL)
+       ========================================================= -->
+  <div id="settingsBackdrop"></div>
+  <aside id="settingsDrawer" aria-label="Sürpriz Hazırlama Stüdyosu">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">✨ Sürpriz Hazırlama Stüdyosu</div>
+        <div class="drawer-subtitle">Her detayı özelleştir, hazır örneklerden seç ve linki paylaş</div>
+      </div>
+      <button class="drawer-close" id="settingsCloseBtn" type="button">✕</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="d-tab active" type="button" data-tab="tabSky">🌸 Gökyüzü</button>
+      <button class="d-tab" type="button" data-tab="tabGuide">💌 Yönlendirme</button>
+      <button class="d-tab" type="button" data-tab="tabLetter">📝 Mektup</button>
+      <button class="d-tab" type="button" data-tab="tabAudio">🎵 Müzik/Sahne</button>
+    </div>
+
+    <div class="drawer-content">
+      <!-- TAB 1: SKY MESSAGE, DEDICATION & ETERNAL STEM SEEDS -->
+      <div class="tab-pane active" id="tabSky">
+        <div class="studio-section">
+          <div class="field-group">
+            <div class="field-label"><span>1. Üfleyince Gökyüzüne Yazılacak Ana Yazı</span></div>
+            <textarea class="text-input" id="msgInput" rows="2" maxlength="48" placeholder="İYİ Kİ VARSIN">İYİ Kİ VARSIN</textarea>
+            <div class="example-label">Hazır örnekler (dokunarak seç):</div>
+            <div class="preset-chips" data-fill-target="msgInput">
+              <button class="chip active" type="button" data-val="İYİ Kİ VARSIN">İYİ Kİ VARSIN</button>
+              <button class="chip" type="button" data-val="SENİ ÇOK SEVİYORUM">SENİ ÇOK SEVİYORUM</button>
+              <button class="chip" type="button" data-val="İYİ Kİ DOĞDUN">İYİ Kİ DOĞDUN</button>
+              <button class="chip" type="button" data-val="İYİ Kİ BENİMSİN">İYİ Kİ BENİMSİN</button>
+              <button class="chip" type="button" data-val="İYİ Kİ HAYATIMDASIN">İYİ Kİ HAYATIMDASIN</button>
+              <button class="chip" type="button" data-val="HER ŞEYİMSİN ♥">HER ŞEYİMSİN ♥</button>
+              <button class="chip" type="button" data-val="BENİMLE EVLENİR MİSİN">EVLENİR MİSİN 💍</button>
+              <button class="chip" type="button" data-val="YILDÖNÜMÜMÜZ KUTLU OLSUN">YILDÖNÜMÜMÜZ ✨</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>2. Yazının Altındaki İthaf Satırı</span></div>
+            <input class="text-input" id="subInput" type="text" maxlength="64" placeholder="Boş bırakırsan gizlenir..." value="Senin için satır satır kodlandı ✨" />
+            <div class="example-label">Hazır örnekler:</div>
+            <div class="preset-chips" data-fill-target="subInput">
+              <button class="chip" type="button" data-val="Senin için satır satır kodlandı ✨">Satır satır kodlandı ✨</button>
+              <button class="chip" type="button" data-val="Kalbimdeki en güzel yer hep senin ♥">Kalbimdeki en güzel yer ♥</button>
+              <button class="chip" type="button" data-val="Varlığın hayatımın en güzel hediyesi 🌸">En güzel hediyem 🌸</button>
+              <button class="chip" type="button" data-val="Her nefesimde aklımdasın 🌙">Her nefesimde 🌙</button>
+              <button class="chip" type="button" data-val="">(Gizle / Boş)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="toggle-row">
+            <span><strong>Dalda Kopmayan 2 Özel Tohum</strong> (Baş Harf & Kalp)</span>
+            <label class="switch">
+              <input type="checkbox" id="eternalEnableToggle" checked />
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+          <p class="field-hint">Tüm çiçek uçtuktan sonra dalın solunda kopmadan kalan 2 özel sembol (kendi baş harflerinizi yazabilirsin):</p>
+          <div class="seed-pair-row">
+            <div>
+              <div class="example-label">1. Tohum</div>
+              <input class="text-input char-box-input" id="eternalChar1Input" type="text" maxlength="1" value="a" />
+            </div>
+            <div>
+              <div class="example-label">2. Tohum</div>
+              <input class="text-input char-box-input" id="eternalChar2Input" type="text" maxlength="1" value="♥" />
+            </div>
+            <div>
+              <div class="example-label">Dal Yönü</div>
+              <select class="text-input" id="eternalSideSelect" style="padding:8px;">
+                <option value="left" selected>Sol Taraf</option>
+                <option value="right">Sağ Taraf</option>
+              </select>
+            </div>
+          </div>
+          <div class="preset-chips" id="eternalPairPresets">
+            <button class="chip active" type="button" data-c1="a" data-c2="♥">a &amp; ♥</button>
+            <button class="chip" type="button" data-c1="s" data-c2="♥">s &amp; ♥</button>
+            <button class="chip" type="button" data-c1="e" data-c2="♥">e &amp; ♥</button>
+            <button class="chip" type="button" data-c1="b" data-c2="♥">b &amp; ♥</button>
+            <button class="chip" type="button" data-c1="∞" data-c2="♥">∞ &amp; ♥</button>
+            <button class="chip" type="button" data-c1="★" data-c2="♥">★ &amp; ♥</button>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="field-group">
+            <div class="field-label"><span>Üfleme Alt İpucu &amp; Buton Yazısı</span></div>
+            <input class="text-input" id="blowBtnTextInput" type="text" maxlength="28" value="Ekrana Üfle" />
+            <div class="preset-chips" data-fill-target="blowBtnTextInput">
+              <button class="chip" type="button" data-val="Ekrana Üfle">Ekrana Üfle</button>
+              <button class="chip" type="button" data-val="Çiçeğe Üfle">Çiçeğe Üfle</button>
+              <button class="chip" type="button" data-val="Dileğini Üfle">Dileğini Üfle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GUIDED SURPRISE FLOW (ENVELOPE & WISH STEPS) -->
+      <div class="tab-pane" id="tabGuide">
+        <div class="studio-section">
+          <div class="toggle-row">
+            <span><strong>Link Açılışında Yönlendirmeli Sürpriz Akışı</strong></span>
+            <label class="switch">
+              <input type="checkbox" id="journeyEnableToggle" checked />
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+          <p class="field-hint">Açık olduğunda linke tıklayan kişi önce mühürlü karşılama kartını ve dilek adımını geçerek çiçeğe ulaşır.</p>
+
+          <div class="field-group">
+            <div class="field-label"><span>Alıcı İsmi veya Hitap (İsteğe Bağlı)</span></div>
+            <input class="text-input" id="recipientInput" type="text" maxlength="32" placeholder="Boş bırakılabilir veya isim yazılabilir..." value="" />
+            <div class="preset-chips" data-fill-target="recipientInput">
+              <button class="chip" type="button" data-val="">(İsimsiz / Boş)</button>
+              <button class="chip" type="button" data-val="Sevgilim">Sevgilim</button>
+              <button class="chip" type="button" data-val="Güzelim">Güzelim</button>
+              <button class="chip" type="button" data-val="Birtanem">Birtanem</button>
+              <button class="chip" type="button" data-val="Prensesim">Prensesim</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="field-group">
+            <div class="field-label"><span>1. Kart — Üst Rozet Yazısı</span></div>
+            <input class="text-input" id="badgeInput" type="text" maxlength="44" value="Senin İçin Özel Hazırlandı ✨" />
+            <div class="preset-chips" data-fill-target="badgeInput">
+              <button class="chip" type="button" data-val="Senin İçin Özel Hazırlandı ✨">Özel Hazırlandı ✨</button>
+              <button class="chip" type="button" data-val="Küçük Bir Gece Sırrı 🌙">Gece Sırrı 🌙</button>
+              <button class="chip" type="button" data-val="Kalbimden Sana Bir Not 💌">Kalbimden Sana 💌</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>1. Kart — Karşılama Başlığı</span></div>
+            <input class="text-input" id="step1TitleInput" type="text" maxlength="54" value="Sana küçük bir sır var..." />
+            <div class="preset-chips" data-fill-target="step1TitleInput">
+              <button class="chip" type="button" data-val="Sana küçük bir sır var...">Küçük bir sır var...</button>
+              <button class="chip" type="button" data-val="Bu gece gökyüzü senin için konuşacak...">Gökyüzü konuşacak...</button>
+              <button class="chip" type="button" data-val="Bir dakikalığına dünyayı sessize al...">Dünyayı sessize al...</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>1. Kart — Karşılama Açıklaması</span></div>
+            <textarea class="text-input" id="step1Input" rows="2" maxlength="140">Burada tek bir fotoğraf bile yok; göreceğin her şey senin için satır satır kodlandı.</textarea>
+            <div class="preset-chips" data-fill-target="step1Input">
+              <button class="chip" type="button" data-val="Burada tek bir fotoğraf bile yok; göreceğin her şey senin için satır satır kodlandı.">Satır satır kodlandı</button>
+              <button class="chip" type="button" data-val="Sana sıradan bir mesaj atmak istemedim. Her harfini kalbimden geçenlerle işledim.">Sıradan mesaj değil</button>
+              <button class="chip" type="button" data-val="Mesafeler ne kadar olursa olsun, bir nefes kadar yakınında olduğumu bil istedim.">Bir nefes kadar yakın</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="field-group">
+            <div class="field-label"><span>2. Kart — Dilek / Merak Yönlendirmesi</span></div>
+            <textarea class="text-input" id="step2Input" rows="2" maxlength="140">Önce gözlerini bir saniye kapatıp içinden güzel bir dilek tut, sonra yıldızlara dokun... 🌙</textarea>
+            <div class="preset-chips" data-fill-target="step2Input">
+              <button class="chip" type="button" data-val="Önce gözlerini bir saniye kapatıp içinden güzel bir dilek tut, sonra yıldızlara dokun... 🌙">Bir dilek tut 🌙</button>
+              <button class="chip" type="button" data-val="Derin bir nefes al... Çünkü birazdan o nefesinle karanlığı aydınlatacaksın ✨">Karanlığı aydınlat ✨</button>
+              <button class="chip" type="button" data-val="İkimiz için güzel bir hayal kur ve hazır olduğunda ekrana dokun 💫">İkimiz için hayal kur 💫</button>
+              <button class="chip" type="button" data-val="Hayatıma girdiğin o ilk anı hatırla... Hazırsan çiçeğe yaklaşalım 🌸">İlk anı hatırla 🌸</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>3. Kart — Üfleme Öncesi Son Çağrı</span></div>
+            <textarea class="text-input" id="step3Input" rows="2" maxlength="140">Karşındaki binlerce kod harfi senin nefesini bekliyor. Mikrofonu açıp üfleyebilir veya parmağınla rüzgâr estirebilirsin.</textarea>
+            <div class="preset-chips" data-fill-target="step3Input">
+              <button class="chip" type="button" data-val="Karşındaki binlerce kod harfi senin nefesini bekliyor. Mikrofonu açıp üfleyebilir veya parmağınla rüzgâr estirebilirsin.">Nefesini bekliyor</button>
+              <button class="chip" type="button" data-val="Şimdi bu karahindibaya hafifçe üfle; bakalım rüzgâr gökyüzüne ne fısıldayacak... 🌬️">Rüzgâr ne fısıldayacak</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SECRET FINAL LETTER & READY TEMPLATES -->
+      <div class="tab-pane" id="tabLetter">
+        <div class="studio-section">
+          <div class="field-group">
+            <div class="field-label"><span>Mektup Açma Butonu Yazısı</span></div>
+            <input class="text-input" id="letterBtnLabelInput" type="text" maxlength="32" value="Sana Özel Notu Aç" />
+            <div class="preset-chips" data-fill-target="letterBtnLabelInput">
+              <button class="chip" type="button" data-val="Sana Özel Notu Aç">Sana Özel Notu Aç</button>
+              <button class="chip" type="button" data-val="Gizli Mektubu Oku">Gizli Mektubu Oku</button>
+              <button class="chip" type="button" data-val="Kalbimden Sana ♥">Kalbimden Sana ♥</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Finalde Açılacak Sürpriz Mektup Notu</span></div>
+            <p class="field-hint">Gökyüzünde yazı oluştuktan sonra açılan mektup (boş bırakırsan mektup butonu gizlenir):</p>
+            <textarea class="text-input" id="letterBodyInput" rows="5" maxlength="550">Hayatıma kattığın güzellikler, her gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce kod harfi gibi her anımız benim için çok değerli. İyi ki varsın! 🌸</textarea>
+            <div class="example-label">Hazır mektup şablonları (dokunarak doldur):</div>
+            <div class="preset-chips" data-fill-target="letterBodyInput">
+              <button class="chip" type="button" data-val="Hayatıma kattığın güzellikler, her gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce kod harfi gibi her anımız benim için çok değerli. İyi ki varsın! 🌸">🌸 Romantik Teşekkür</button>
+              <button class="chip" type="button" data-val="Seninle geçen her gün, karanlık bir gökyüzünün yıldızlarla dolması gibi... Nereye gidersek gidelim, o dalda hiç kopmadan kalan iki küçük tohum gibi hep yan yana kalalım. Seni çok seviyorum ♥">♥ Derin Aşk &amp; Dalda İki Tohum</button>
+              <button class="chip" type="button" data-val="Yeni yaşın sana kalbin kadar güzel anlar, yüzünden hiç eksik olmayan gülüşler getirsin. İyi ki doğdun, iyi ki yollarımız kesişti! Nice mutlu yıllarımıza ✨">🎂 Doğum Günü Kutlaması</button>
+              <button class="chip" type="button" data-val="Birlikte büyüttüğümüz her anı, paylaştığımız her kahkaha hayatımın en güzel hikayesi. Nice güzel günlere, hep el ele... 🌙">🌙 Yıldönümü Mesajı</button>
+              <button class="chip" type="button" data-val="Bazen kelimeler yetmez ama bilmeni isterim ki kalbimdeki yerin her şeyden ayrı. Yüzünde küçücük bir tebessüm olabildiysem ne mutlu bana... İyi ki hayatımdasın 💌">💌 Özlem / Tatlı Jest</button>
+              <button class="chip" type="button" data-val="">(Mektubu Kapat / Boş)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Mektup Alt İmzası</span></div>
+            <input class="text-input" id="letterSignInput" type="text" maxlength="44" value="— Senin için ✨" />
+            <div class="preset-chips" data-fill-target="letterSignInput">
+              <button class="chip" type="button" data-val="— Senin için ✨">— Senin için ✨</button>
+              <button class="chip" type="button" data-val="— Seni çok seven sevgilin ♥">— Seni çok seven sevgilin ♥</button>
+              <button class="chip" type="button" data-val="— Kalbi hep seninle atan...">— Kalbi seninle atan...</button>
+              <button class="chip" type="button" data-val="— Hep yanında olan...">— Hep yanında olan...</button>
+              <button class="chip" type="button" data-val="">(İmzasız)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SPOTIFY + YOUTUBE + SONG SEARCH + BUILT-IN MELODIES & SCENES -->
+      <div class="tab-pane" id="tabAudio">
+        <div class="studio-section">
+          <div class="field-group">
+            <div class="field-label"><span style="color:#86efac;">🟢 Spotify'dan Müzik Ekle (Link Yapıştır)</span></div>
+            <p class="field-hint">Spotify şarkı, çalma listesi veya albüm linkini yapıştır; sol altta resmi Spotify oynatıcısı açılır ve şarkı arka planda otomatik çalar:</p>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;">
+              <input class="text-input" id="spotifyUrlInput" type="url" placeholder="https://open.spotify.com/intl-tr/track/..." value="" />
+              <button class="action-card-btn" id="applySpotifyBtn" type="button" style="height:37px;padding:0 12px;border-color:rgba(30,215,96,0.45);">🟢 Bağla &amp; Dene</button>
+            </div>
+            <div class="yt-status-box" id="spotifyStatusBox">Spotify'dan Paylaş → Bağlantıyı Kopyala diyerek buraya yapıştırabilirsin.</div>
+          </div>
+
+          <div class="field-group" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:9px;">
+            <div class="field-label"><span style="color:#fda4af;">🎬 YouTube'dan Müzik Ekle (Link Yapıştır)</span></div>
+            <p class="field-hint">YouTube veya YouTube Music linkini yapıştır; resmi klip dış sitelere kapalıysa bile şarkıyı otomatik tanıyıp ses kaydını çalar:</p>
+            <input class="text-input" id="ytUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... veya youtu.be/..." value="" />
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:3px;">
+              <input class="text-input" id="ytStartInput" type="number" min="0" max="3600" placeholder="Başlangıç saniyesi (örn: 35)" value="0" />
+              <button class="action-card-btn" id="applyYtBtn" type="button" style="height:36px;padding:0 13px;">🎬 Bağla &amp; Dene</button>
+            </div>
+            <div class="yt-status-box" id="ytStatusBox">YouTube video veya şarkı linkini yapıştırıp Bağla &amp; Dene'ye bas.</div>
+          </div>
+
+          <div class="field-group" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:9px;">
+            <div class="field-label"><span>🔍 Veya İsimle Şarkı / Sanatçı Ara (Link Kopyalamadan)</span></div>
+            <p class="field-hint">Link aramakla uğraşmadan istediğin Türkçe veya yabancı şarkıyı yazıp tek tıkla seçebilirsin:</p>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:7px;">
+              <input class="text-input" id="songSearchInput" type="text" placeholder="Örn: Yalın, Dedublüman, Semicenk, Sezen Aksu..." value="" />
+              <button class="action-card-btn" id="songSearchBtn" type="button" style="height:37px;padding:0 13px;">🔍 Ara</button>
+            </div>
+            <div class="preset-chips" id="quickSongSearchChips">
+              <button class="chip" type="button" data-q="Yalın Küçücük">🎵 Yalın - Küçücük</button>
+              <button class="chip" type="button" data-q="Semicenk Canın Sağ Olsun">🎵 Semicenk</button>
+              <button class="chip" type="button" data-q="Dedublüman Belki">🎵 Dedublüman</button>
+              <button class="chip" type="button" data-q="Emir Can İğrek Nalan">🎵 Emir Can İğrek</button>
+              <button class="chip" type="button" data-q="Mabel Matiz Öyle Kolaysa">🎵 Mabel Matiz</button>
+            </div>
+            <div class="song-results" id="songResultsList"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Veya Yerleşik Enstrümantal Fon Şarkısı Seç</span></div>
+            <div class="grid-2" id="trackGrid">
+              <button class="choice-card active" type="button" data-track="piano"><span>🎹</span><span>Gece Piyanosu</span></button>
+              <button class="choice-card" type="button" data-track="musicbox"><span>🎶</span><span>Müzik Kutusu</span></button>
+              <button class="choice-card" type="button" data-track="guitar"><span>🎸</span><span>Akustik Esinti</span></button>
+              <button class="choice-card" type="button" data-track="ambient"><span>🌙</span><span>Rüya Yıldız Tozu</span></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Fon Müziği Ses Seviyesi</span>
+              <span class="field-val" id="volVal">%75</span>
+            </div>
+            <input type="range" id="volSlider" min="0" max="100" value="75" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Alternatif: Direkt MP3 Linki (İsteğe Bağlı)</span></div>
+            <input class="text-input" id="customAudioInput" type="url" placeholder="https://.../sarki.mp3" value="" />
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="field-group">
+            <div class="field-label"><span>Sürpriz Sahne Çeşidi (4 Farklı Konsept)</span></div>
+            <div class="grid-2" id="sceneGrid">
+              <button class="choice-card active" type="button" data-scene="dandelion"><span>🌸</span><span>Karahindiba</span></button>
+              <button class="choice-card" type="button" data-scene="stardust"><span>🌌</span><span>Dilek Yıldızları</span></button>
+              <button class="choice-card" type="button" data-scene="lanterns"><span>🏮</span><span>Sakura &amp; Fener</span></button>
+              <button class="choice-card" type="button" data-scene="chat"><span>💬</span><span>Sohbet İllüzyonu</span></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Renk Atmosferi</span></div>
+            <div class="grid-2" id="themeGrid">
+              <button class="choice-card active" type="button" data-theme="rose"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffd1e6,#ff6fae,#c084fc)"></span><span>Gül Kuvarsı</span></button>
+              <button class="choice-card" type="button" data-theme="sakura"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff0f6,#ff9ebb,#fb7185)"></span><span>Sakura Pembe</span></button>
+              <button class="choice-card" type="button" data-theme="gold"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff8dc,#fbbf24,#f59e0b)"></span><span>Altın Gece</span></button>
+              <button class="choice-card" type="button" data-theme="aurora"><span class="theme-swatch" style="background:linear-gradient(135deg,#d1fae5,#38bdf8,#a78bfa)"></span><span>Kuzey Işıkları</span></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Yazı Düzensizliği (Organik Eğim)</span><span class="field-val" id="irrVal">%48</span></div>
+            <input type="range" id="irrSlider" min="0" max="100" value="48" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Yazı Boyutu</span><span class="field-val" id="scaleVal">%100</span></div>
+            <input type="range" id="scaleSlider" min="72" max="128" value="100" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Kod Tohumu Sayısı</span><span class="field-val" id="seedVal">1650</span></div>
+            <input type="range" id="seedSlider" min="750" max="2400" step="50" value="1650" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Mikrofon Nefes Hassasiyeti</span><span class="field-val" id="sensVal">%68</span></div>
+            <input type="range" id="sensSlider" min="20" max="100" value="68" />
+          </div>
+
+          <div class="toggle-row">
+            <span>Otomatik Çiçeğe Geri Toplanma</span>
+            <label class="switch"><input type="checkbox" id="autoReturnToggle" /><span class="slider-toggle"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button class="action-card-btn primary" id="copyGiftLinkBtn" type="button">
+        <span>🎁</span>
+        <span>Sürpriz Linkini Oluştur &amp; Paylaş</span>
+      </button>
+      <button class="action-card-btn" id="testAsRecipientBtn" type="button">
+        <span>🎬</span>
+        <span>Alıcı Gözüyle Dene</span>
+      </button>
+      <button class="action-card-btn" id="downloadPngBtn" type="button">
+        <span>📸</span>
+        <span>Kartpostal (PNG)</span>
+      </button>
+    </div>
+  </aside>
+
+  <audio id="externalAudio" loop preload="none"></audio>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================================
+   * 1. CODE CHARACTERS, DYNAMIC ETERNAL CHAR SLOTS & THEMES
+   *    Slots 0..33 = code characters, Slot 34 & 35 = dynamic custom eternal seeds!
+   * ========================================================================= */
+  const CODE_CHARS = [
+    "d","e","f","u","l","n","p","y","s","i","c","o",
+    "r","t","k","a","h","m","v","z","x","0","1","2",
+    "(",")",":","=","+","*",".","~","λ","π","a","♥"
+  ];
+  const ETERNAL_SLOT_1 = 34;
+  const ETERNAL_SLOT_2 = 35;
+
+  const STEM_CHARS = ["|",":","i","l","1","/","!",";","."];
+  const GRASS_CHARS = ["/","|","\\",":",",",".","'","i","v"];
+  const CORE_CHARS = ["@","*","#","+","%","o","=",":"];
+
+  const SCENES = {
+    dandelion: { icon: "🌸", label: "Karahindiba" },
+    stardust:  { icon: "🌌", label: "Dilek Yıldızları" },
+    lanterns:  { icon: "🏮", label: "Sakura & Fener" },
+    chat:      { icon: "💬", label: "Sohbet İllüzyonu" }
+  };
+
+  const TRACK_META = {
+    piano:    { icon: "🎹", short: "Piyano",   name: "Romantik Gece Piyanosu" },
+    musicbox: { icon: "🎶", short: "M.Kutusu", name: "Yıldızlı Müzik Kutusu" },
+    guitar:   { icon: "🎸", short: "Akustik",  name: "Akustik Akşam Esintisi" },
+    ambient:  { icon: "🌙", short: "Lo-Fi",    name: "Rüya Yıldız Tozu" },
+    spotify:  { icon: "🟢", short: "Spotify",  name: "Spotify Şarkısı" },
+    youtube:  { icon: "🎬", short: "YouTube",  name: "YouTube Şarkısı" },
+    custom:   { icon: "🔗", short: "Özel MP3", name: "Özel Şarkı" },
+    off:      { icon: "🔇", short: "Sessiz",   name: "Müzik Kapalı" }
+  };
+
+  const THEMES = {
+    rose: {
+      bgDeep: "#07030c", bgMid: "#13071f", bgGlow: "rgba(255, 126, 182, 0.16)", accent: "#ff85b8",
+      stops: [[255,244,250],[255,206,228],[255,150,197],[255,110,174],[232,148,255],[255,222,196]],
+      stemRgb: [168,188,158], grassRgb: [132,152,138], filamentRgba: "rgba(255, 218, 236, 0.14)"
+    },
+    sakura: {
+      bgDeep: "#09040a", bgMid: "#180814", bgGlow: "rgba(255, 148, 178, 0.16)", accent: "#ff94b2",
+      stops: [[255,247,250],[255,216,228],[255,166,194],[251,113,152],[253,186,210],[255,232,205]],
+      stemRgb: [176,186,156], grassRgb: [138,148,130], filamentRgba: "rgba(255, 226, 235, 0.14)"
+    },
+    gold: {
+      bgDeep: "#05070e", bgMid: "#0c1324", bgGlow: "rgba(251, 191, 36, 0.14)", accent: "#fbbf24",
+      stops: [[255,251,235],[254,240,188],[252,211,102],[245,168,48],[255,196,138],[235,224,175]],
+      stemRgb: [152,182,140], grassRgb: [112,145,116], filamentRgba: "rgba(255, 242, 204, 0.14)"
+    },
+    aurora: {
+      bgDeep: "#040911", bgMid: "#081726", bgGlow: "rgba(56, 189, 248, 0.15)", accent: "#5eead4",
+      stops: [[240,253,250],[186,247,236],[125,225,252],[167,155,255],[244,162,226],[226,242,215]],
+      stemRgb: [134,188,168], grassRgb: [96,148,136], filamentRgba: "rgba(204, 251, 241, 0.14)"
+    }
+  };
+
+  /* =========================================================================
+   * 2. DEFAULTS, STATE & COMPACT URL SERIALIZER (#g=Base64URL)
+   * ========================================================================= */
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 720;
+
+  const DEFAULTS = {
+    recipient: "",
+    message: "İYİ Kİ VARSIN",
+    subtitle: "Senin için satır satır kodlandı ✨",
+    badgeText: "Senin İçin Özel Hazırlandı ✨",
+    step1Title: "Sana küçük bir sır var...",
+    step1Text: "Burada tek bir fotoğraf bile yok; göreceğin her şey senin için satır satır kodlandı.",
+    step2Text: "Önce gözlerini bir saniye kapatıp içinden güzel bir dilek tut, sonra yıldızlara dokun... 🌙",
+    step3Text: "Karşındaki binlerce kod harfi senin nefesini bekliyor. Mikrofonu açıp üfleyebilir veya parmağınla rüzgâr estirebilirsin.",
+    blowBtnText: "Ekrana Üfle",
+    letterBtnLabel: "Sana Özel Notu Aç",
+    letterBody: "Hayatıma kattığın güzellikler, her gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce kod harfi gibi her anımız benim için çok değerli. İyi ki varsın! 🌸",
+    letterSign: "— Senin için ✨",
+    eternalEnabled: true,
+    eternalChar1: "a",
+    eternalChar2: "♥",
+    eternalSide: "left",
+    scene: "dandelion",
+    track: "piano",
+    spotifyRef: "",
+    ytVideoId: "",
+    ytStartSec: 0,
+    customAudioUrl: "",
+    customSongTitle: "",
+    themeKey: "rose",
+    irregularity: 0.48,
+    textScale: 1.0,
+    journeyEnabled: true
+  };
+
+  const state = Object.assign({}, DEFAULTS, {
+    musicVolume: 0.75,
+    seedCount: isMobile ? 1200 : 1650,
+    micSensitivity: 0.68,
+    autoReturn: false,
+    codeVisible: false,
+    recipientMode: false,
+
+    journeyStep: 3, // Creator opens directly in Studio + Live Canvas; Recipient starts at 0!
+    phase: "idle",
+    blowProgress: 0,
+    blowingActive: false,
+    settledTimer: 0,
+    windEnergy: 0,
+    micBreathLevel: 0,
+    manualHoldBlow: false,
+
+    stemAngle: 0, stemVel: 0, flowerX: 0, flowerY: 0, stemBaseX: 0, stemBaseY: 0, sphereRadius: 70,
+    width: Math.max(320, window.innerWidth || 360), height: Math.max(320, window.innerHeight || 640),
+    dpr: Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2), time: 0, tabHidden: false
+  });
+
+  function encodeUtf8Base64Url(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeUtf8Base64Url(b64url) {
+    let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  // Extract 11-char YouTube Video ID from any watch, music.youtube, m.youtube, youtu.be, shorts, or embed URL
+  function extractYouTubeId(url) {
+    if (!url) return "";
+    const trimmed = url.trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+    const m = trimmed.match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/|\/v\/|\/live\/)([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
+
+  function extractYouTubeStartSec(url) {
+    if (!url) return 0;
+    const m = url.match(/[?&](?:t|start)=(\d+)/);
+    return m ? (parseInt(m[1], 10) || 0) : 0;
+  }
+
+  // Extract Spotify { type: "track"|"album"|"playlist"|"episode", id } from any open.spotify.com (/intl-tr/...) or spotify: URI
+  function extractSpotifyInfo(raw) {
+    if (!raw) return null;
+    const s = raw.trim();
+    if (s.includes("spotify.link") || s.includes("spoti.fi")) {
+      return { shortLink: true };
+    }
+    if (s.startsWith("spotify:")) {
+      const parts = s.split(":");
+      if (parts.length >= 3 && ["track", "album", "playlist", "episode"].includes(parts[1])) {
+        const cleanId = parts[2].split("?")[0].trim();
+        if (cleanId.length >= 15) return { type: parts[1], id: cleanId };
+      }
+    }
+    try {
+      const withProto = s.startsWith("http") ? s : `https://${s}`;
+      const u = new URL(withProto);
+      if (!u.hostname.includes("spotify.com")) return null;
+      const segs = u.pathname.split("/").filter(Boolean);
+      for (let i = 0; i < segs.length - 1; i++) {
+        if (["track", "album", "playlist", "episode"].includes(segs[i])) {
+          const cleanId = segs[i + 1].trim();
+          if (cleanId.length >= 15) return { type: segs[i], id: cleanId };
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  const COMPACT_KEYS = [
+    ["r", "recipient"], ["m", "message"], ["sub", "subtitle"],
+    ["bg", "badgeText"], ["t1", "step1Title"], ["s1", "step1Text"],
+    ["s2", "step2Text"], ["s3", "step3Text"], ["bb", "blowBtnText"],
+    ["lbl", "letterBtnLabel"], ["lb", "letterBody"], ["ls", "letterSign"],
+    ["ee", "eternalEnabled"], ["c1", "eternalChar1"], ["c2", "eternalChar2"], ["es", "eternalSide"],
+    ["scn", "scene"], ["trk", "track"], ["sp", "spotifyRef"], ["yt", "ytVideoId"], ["yts", "ytStartSec"],
+    ["mp3", "customAudioUrl"], ["st", "customSongTitle"], ["thm", "themeKey"], ["irr", "irregularity"],
+    ["sc", "textScale"], ["j", "journeyEnabled"]
+  ];
+
+  // Creator draft autosave (same browser) — recipient links are never affected
+  const DRAFT_KEY = "karahindiba_studio_draft_v2";
+  let draftTimer = null;
+  function saveDraft() {
+    if (state.recipientMode) return;
+    try {
+      const draft = {};
+      for (const [, key] of COMPACT_KEYS) draft[key] = state[key];
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (_) {}
+  }
+  function loadDraft() {
+    try {
+      const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
+      for (const [, key] of COMPACT_KEYS) {
+        if (draft[key] !== undefined && typeof draft[key] === typeof DEFAULTS[key]) state[key] = draft[key];
+      }
+    } catch (_) {}
+  }
+  function bindDraftAutosave() {
+    if (state.recipientMode) return;
+    const queue = () => { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 300); };
+    ["input", "change", "click"].forEach(ev => document.addEventListener(ev, queue));
+    window.addEventListener("pagehide", saveDraft);
+  }
+
+  function loadPersonalizedConfigFromUrl() {
+    if (window.location.hostname.endsWith("netlify.app")) {
+      document.body.classList.add("netlify-host");
+    }
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("hediye") === "1") state.recipientMode = true;
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+      if (rawHash) {
+        const hp = new URLSearchParams(rawHash);
+        const packed = hp.get("g");
+        if (packed) {
+          const d = decodeUtf8Base64Url(packed);
+          state.recipientMode = true;
+          for (const [shortK, fullK] of COMPACT_KEYS) {
+            if (d[shortK] !== undefined) state[fullK] = d[shortK];
+          }
+        }
+      }
+      if (!state.recipientMode) loadDraft();
+      CODE_CHARS[ETERNAL_SLOT_1] = (Array.from(state.eternalChar1 || "a")[0]) || "a";
+      CODE_CHARS[ETERNAL_SLOT_2] = (Array.from(state.eternalChar2 || "♥")[0]) || "♥";
+
+      if (state.recipientMode) {
+        document.body.classList.add("recipient-mode");
+        document.title = state.recipient.trim()
+          ? `${state.recipient.trim()} — Senin İçin Bir Sürpriz Var ✨`
+          : "Senin İçin Özel Bir Sürpriz Var ✨";
+      }
+    } catch (_) {}
+  }
+  loadPersonalizedConfigFromUrl();
+
+  /* =========================================================================
+   * 3. DUAL-MODE PRE-RENDERED GLYPH SPRITE ATLAS
+   * ========================================================================= */
+  const atlasCanvas = document.createElement("canvas");
+  const atlasCtx = atlasCanvas.getContext("2d");
+  const CELL_PX = 40;
+
+  function buildGlyphAtlas() {
+    CODE_CHARS[ETERNAL_SLOT_1] = (Array.from(state.eternalChar1 || "a")[0]) || "a";
+    CODE_CHARS[ETERNAL_SLOT_2] = (Array.from(state.eternalChar2 || "♥")[0]) || "♥";
+
+    const theme = THEMES[state.themeKey] || THEMES.rose;
+    const cols = CODE_CHARS.length, stops = theme.stops, rows = stops.length * 2;
+    atlasCanvas.width = cols * CELL_PX; atlasCanvas.height = rows * CELL_PX;
+    atlasCtx.clearRect(0, 0, atlasCanvas.width, atlasCanvas.height);
+    const half = CELL_PX * 0.5;
+    atlasCtx.textAlign = "center"; atlasCtx.textBaseline = "middle";
+
+    for (let s = 0; s < stops.length; s++) {
+      const [r, g, b] = stops[s];
+      const yGlow = s * CELL_PX + half;
+      for (let c = 0; c < cols; c++) {
+        const x = c * CELL_PX + half;
+        const grad = atlasCtx.createRadialGradient(x, yGlow, 1, x, yGlow, half * 0.92);
+        grad.addColorStop(0, `rgba(${r},${g},${b},0.40)`);
+        grad.addColorStop(0.42, `rgba(${r},${g},${b},0.13)`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        atlasCtx.fillStyle = grad;
+        atlasCtx.beginPath(); atlasCtx.arc(x, yGlow, half * 0.92, 0, Math.PI * 2); atlasCtx.fill();
+        atlasCtx.font = `600 ${Math.round(CELL_PX * 0.44)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+        atlasCtx.fillStyle = `rgb(${Math.min(255,r+28)},${Math.min(255,g+28)},${Math.min(255,b+28)})`;
+        atlasCtx.fillText(CODE_CHARS[c], x, yGlow + 0.5);
+      }
+      const yCrisp = (stops.length + s) * CELL_PX + half;
+      for (let c = 0; c < cols; c++) {
+        const x = c * CELL_PX + half;
+        const tight = atlasCtx.createRadialGradient(x, yCrisp, 0.5, x, yCrisp, half * 0.48);
+        tight.addColorStop(0, `rgba(${r},${g},${b},0.22)`);
+        tight.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        atlasCtx.fillStyle = tight;
+        atlasCtx.beginPath(); atlasCtx.arc(x, yCrisp, half * 0.48, 0, Math.PI * 2); atlasCtx.fill();
+        atlasCtx.font = `700 ${Math.round(CELL_PX * 0.52)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+        atlasCtx.fillStyle = `rgb(${r},${g},${b})`;
+        atlasCtx.fillText(CODE_CHARS[c], x, yCrisp + 0.5);
+      }
+    }
+  }
+
+  function applyThemeCss() {
+    const theme = THEMES[state.themeKey] || THEMES.rose;
+    const appEl = document.getElementById("app");
+    if (appEl) {
+      appEl.style.setProperty("--bg-deep", theme.bgDeep);
+      appEl.style.setProperty("--bg-mid", theme.bgMid);
+      appEl.style.setProperty("--bg-glow", theme.bgGlow);
+      appEl.style.setProperty("--accent", theme.accent);
+    }
+    buildGlyphAtlas();
+  }
+
+  /* =========================================================================
+   * 4. SYNCHRONOUS YOUTUBE EMBED PLAYER (USER-GESTURE SAFE) + POLYPHONIC SYNTH
+   * ========================================================================= */
+  let ytIframeEl = null;
+  let ytMountedVideoId = "";
+  let ytMountedStart = -1;
+  let ytIsPaused = false;
+
+  function sendYtCommand(func, args = []) {
+    if (!ytIframeEl || !ytIframeEl.contentWindow) return;
+    try {
+      ytIframeEl.contentWindow.postMessage(JSON.stringify({
+        event: "command",
+        func: func,
+        args: args
+      }), "*");
+    } catch (_) {}
+  }
+
+  function mountAndPlayYouTube(videoId, autoplayNow) {
+    if (!videoId) return;
+    document.getElementById("ytTrackOpt").style.display = "flex";
+    const dock = document.getElementById("ytDock");
+    if (state.track === "youtube") dock.classList.add("active");
+
+    if (window.location.protocol === "file:") {
+      updateYtStatus("warn", "⚠️ Dosyayı bilgisayardan çift tıklayarak (file://) açtığında YouTube güvenlik gereği şarkıyı engeller. Canlı web sitesi linkinde otomatik çalar!");
+    }
+
+    const startSec = Math.max(0, state.ytStartSec || 0);
+    const wrap = document.getElementById("ytFrameWrap");
+    if (!wrap) return;
+
+    // If already mounted with same video & start, just send play/pause command
+    if (ytIframeEl && ytMountedVideoId === videoId && ytMountedStart === startSec) {
+      if (autoplayNow) {
+        sendYtCommand("unMute");
+        sendYtCommand("setVolume", [Math.round(state.musicVolume * 100)]);
+        sendYtCommand("playVideo");
+        ytIsPaused = false;
+      }
+      return;
+    }
+
+    ytMountedVideoId = videoId;
+    ytMountedStart = startSec;
+    wrap.innerHTML = "";
+
+    const ifr = document.createElement("iframe");
+    ifr.width = "224";
+    ifr.height = "126";
+    ifr.allow = "autoplay; encrypted-media; picture-in-picture";
+    ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    ifr.setAttribute("allowfullscreen", "true");
+    ifr.style.cssText = "border:0;width:224px;height:126px;display:block;background:#000;";
+
+    const params = new URLSearchParams({
+      autoplay: autoplayNow ? "1" : "0",
+      playsinline: "1",
+      enablejsapi: "1",
+      rel: "0",
+      loop: "1",
+      playlist: videoId
+    });
+    if (startSec > 0) params.set("start", String(startSec));
+    if (window.location.origin && window.location.origin.startsWith("http")) {
+      params.set("origin", window.location.origin);
+    }
+
+    ifr.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+    ifr.addEventListener("load", () => {
+      try {
+        ifr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+        sendYtCommand("setVolume", [Math.round(state.musicVolume * 100)]);
+        if (autoplayNow) {
+          sendYtCommand("unMute");
+          sendYtCommand("playVideo");
+        }
+      } catch (_) {}
+    });
+
+    wrap.appendChild(ifr);
+    ytIframeEl = ifr;
+    ytIsPaused = !autoplayNow;
+    if (window.location.protocol !== "file:") {
+      updateYtStatus("ok", "✅ YouTube oynatıcısı sol altta açıldı! Ses gelmezse sol alttaki ▶ düğmesine bir kez dokun; eğer 'Video kullanılamıyor' yazarsa şarkının 'Lyrics / Sözleri' videosunu yapıştır.");
+    }
+  }
+
+  // Listen to YouTube postMessage events & AUTO-RESCUE blocked Netd/Vevo/Topic music videos!
+  let rescuingVideoId = "";
+
+  function cleanSongQueryString(rawTitle, rawAuthor) {
+    let t = (rawTitle || "")
+      .replace(/\(.*?official.*?\)|\[.*?official.*?\]/gi, " ")
+      .replace(/\(.*?resmi.*?\)|\[.*?resmi.*?\]/gi, " ")
+      .replace(/\(.*?video.*?\)|\[.*?video.*?\]/gi, " ")
+      .replace(/\(.*?audio.*?\)|\[.*?audio.*?\]/gi, " ")
+      .replace(/\(.*?lyric.*?\)|\[.*?lyric.*?\]/gi, " ")
+      .replace(/\(.*?sözleri.*?\)|\[.*?sözleri.*?\]/gi, " ")
+      .replace(/\b(4k|hd|uhd|klip|netd|müzik|muzik|auto-generated)\b/gi, " ")
+      .replace(/[|•"_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    let a = (rawAuthor || "")
+      .replace(/\s*-\s*topic$/i, "")
+      .replace(/\b(netd\s*müzik|netd|poll\s*production|dmc|dokuzsekiz|sony\s*music.*|vevo|official|channel|records|mahzen\s*media)\b/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (a && !t.toLowerCase().includes(a.toLowerCase())) {
+      return `${a} ${t}`.trim();
+    }
+    return t;
+  }
+
+  async function searchSongsCatalog(query) {
+    const clean = (query || "").trim();
+    if (!clean) return [];
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(clean)}&country=TR&media=music&entity=song&limit=6`;
+    const resp = await fetch(url);
+    if (!resp.ok) return [];
+    const json = await resp.json();
+    return (json && Array.isArray(json.results)) ? json.results.filter(r => !!r.previewUrl) : [];
+  }
+
+  function applyCatalogSongTrack(trackObj) {
+    if (!trackObj || !trackObj.previewUrl) return;
+    const label = `${trackObj.artistName} — ${trackObj.trackName}`;
+    state.customAudioUrl = trackObj.previewUrl;
+    state.customSongTitle = label.slice(0, 60);
+    const customIn = document.getElementById("customAudioInput");
+    if (customIn) customIn.value = trackObj.previewUrl;
+    const customOpt = document.getElementById("customTrackOpt");
+    if (customOpt) {
+      customOpt.style.display = "flex";
+      customOpt.textContent = `🎵 ${state.customSongTitle.slice(0, 24)}`;
+    }
+    document.getElementById("ytDock").classList.remove("active");
+    sendYtCommand("pauseVideo");
+    setMusicTrack("custom");
+    TRACK_META.custom.short = (trackObj.trackName || "Şarkı").slice(0, 11);
+    document.getElementById("musicShortLabel").textContent = TRACK_META.custom.short;
+    updateYtStatus("ok", `✅ Şarkı bağlandı ve arka planda çalıyor: ${label}`);
+    showToast(`🎵 Çalıyor: ${label}`);
+  }
+
+  function renderSongSearchResults(results) {
+    const listEl = document.getElementById("songResultsList");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    if (!results.length) {
+      listEl.innerHTML = `<div class="field-hint" style="padding:4px 2px;">Sonuç bulunamadı; farklı bir şarkı veya sanatçı adı deneyin.</div>`;
+      return;
+    }
+    results.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "song-item";
+      if (state.customAudioUrl === item.previewUrl) btn.classList.add("active");
+      const img = document.createElement("img");
+      img.className = "song-cover";
+      img.src = item.artworkUrl60 || item.artworkUrl100 || "";
+      img.alt = "";
+      const meta = document.createElement("div");
+      meta.className = "song-meta";
+      const tDiv = document.createElement("div");
+      tDiv.className = "song-title";
+      tDiv.textContent = item.trackName || "Şarkı";
+      const aDiv = document.createElement("div");
+      aDiv.className = "song-artist";
+      aDiv.textContent = item.artistName || "";
+      meta.appendChild(tDiv);
+      meta.appendChild(aDiv);
+      const pill = document.createElement("span");
+      pill.className = "song-play-pill";
+      pill.textContent = "▶ Seç";
+      btn.appendChild(img);
+      btn.appendChild(meta);
+      btn.appendChild(pill);
+      btn.addEventListener("click", () => {
+        listEl.querySelectorAll(".song-item").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+        applyCatalogSongTrack(item);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  async function autoRescueBlockedYouTube(videoId) {
+    if (!videoId || rescuingVideoId === videoId) return;
+    rescuingVideoId = videoId;
+    document.getElementById("ytDock").classList.remove("active");
+    updateYtStatus("warn", "⏳ Bu resmi YouTube klibi dış sitelere kapalı; şarkı otomatik tanınıp ses kaydı bağlanıyor...");
+
+    try {
+      const metaResp = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`);
+      if (metaResp.ok) {
+        const meta = await metaResp.json();
+        const combinedQ = cleanSongQueryString(meta.title, meta.author_name);
+        const titleOnlyQ = cleanSongQueryString(meta.title, "");
+        const searchIn = document.getElementById("songSearchInput");
+        if (searchIn && combinedQ) searchIn.value = combinedQ;
+
+        let tracks = await searchSongsCatalog(combinedQ);
+        if (!tracks.length && titleOnlyQ && titleOnlyQ !== combinedQ) {
+          tracks = await searchSongsCatalog(titleOnlyQ);
+        }
+        if (tracks.length > 0) {
+          renderSongSearchResults(tracks);
+          applyCatalogSongTrack(tracks[0]);
+          updateYtStatus("ok", `✅ Resmi YouTube klibi dış sitelere kapalı olduğu için şarkının stüdyo kaydı otomatik bulundu ve çalıyor: ${tracks[0].artistName} — ${tracks[0].trackName}`);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    updateYtStatus("warn", "⚠️ Bu YouTube klibi plak şirketi tarafından dış sitelere kapatılmış. Yukarıdaki '🔍 Şarkı veya Sanatçı Ara' kutusuna şarkının adını yazarak anında ekleyebilirsin!");
+    showToast("Yukarıdaki 'Şarkı Ara' kutusundan şarkıyı tek tıkla seçebilirsin 🎵");
+    if (state.recipientMode) setMusicTrack("piano");
+  }
+
+  window.addEventListener("message", e => {
+    if (!e.origin) return;
+    if (e.origin.includes("spotify.com")) {
+      try {
+        const sData = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+        if (sData && sData.type === "playback_update" && sData.payload && sData.payload.isPaused === false) {
+          spotifyWidgetPlaying = true;
+          const ext = document.getElementById("externalAudio");
+          if (ext && !ext.paused) ext.pause();
+        }
+      } catch (_) {}
+      return;
+    }
+    if (!e.origin.includes("youtube.com")) return;
+    try {
+      const data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+      if (!data) return;
+      if (data.event === "onError" && (data.info === 101 || data.info === 150 || data.info === 153)) {
+        autoRescueBlockedYouTube(state.ytVideoId);
+      } else if (data.event === "infoDelivery" && data.info && data.info.playerState === 1) {
+        const stEl = document.getElementById("ytDockStatus");
+        if (stEl) stEl.textContent = "🎵 YouTube Çalıyor";
+        ytIsPaused = false;
+      }
+    } catch (_) {}
+  });
+
+  // Official Spotify Compact Embed + Automatic Background Audio Bridge
+  let spotifyIframeEl = null;
+  let spotifyMountedRef = "";
+  let spotifyWidgetPlaying = false;
+
+  window.addEventListener("blur", () => {
+    if (spotifyIframeEl && document.activeElement === spotifyIframeEl) {
+      spotifyWidgetPlaying = true;
+      const ext = document.getElementById("externalAudio");
+      if (ext && !ext.paused) ext.pause();
+    }
+  });
+
+  function updateSpotifyStatus(kind, text) {
+    const box = document.getElementById("spotifyStatusBox");
+    if (!box) return;
+    box.className = `yt-status-box ${kind || ""}`;
+    box.textContent = text;
+  }
+
+  function unmountSpotifyPlayer() {
+    const wrap = document.getElementById("spotifyFrameWrap");
+    if (wrap) wrap.innerHTML = "";
+    spotifyIframeEl = null;
+    spotifyMountedRef = "";
+    spotifyWidgetPlaying = false;
+    document.getElementById("spotifyDock").classList.remove("active");
+  }
+
+  function mountAndPlaySpotify(spRef) {
+    if (!spRef || !spRef.includes("/")) return;
+    const [spType, spId] = spRef.split("/");
+    if (!spType || !spId) return;
+
+    document.getElementById("spotifyTrackOpt").style.display = "flex";
+    if (state.track === "spotify") {
+      document.getElementById("spotifyDock").classList.add("active");
+    }
+
+    const wrap = document.getElementById("spotifyFrameWrap");
+    if (!wrap) return;
+    if (spotifyIframeEl && spotifyMountedRef === spRef) return;
+
+    spotifyMountedRef = spRef;
+    spotifyWidgetPlaying = false;
+    wrap.innerHTML = "";
+    const isCompactTrack = spType === "track";
+    const h = isCompactTrack ? 80 : 152;
+    wrap.style.height = `${h}px`;
+
+    const ifr = document.createElement("iframe");
+    ifr.width = "280";
+    ifr.height = String(h);
+    ifr.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    ifr.style.cssText = `border:0;border-radius:12px;width:280px;height:${h}px;display:block;background:#121212;`;
+    ifr.src = `https://open.spotify.com/embed/${encodeURIComponent(spType)}/${encodeURIComponent(spId)}?utm_source=generator&theme=0`;
+    wrap.appendChild(ifr);
+    spotifyIframeEl = ifr;
+  }
+
+  async function resolveSpotifyBackgroundAudio(spRef) {
+    if (!spRef || !spRef.includes("/")) return;
+    const [spType, spId] = spRef.split("/");
+    updateSpotifyStatus("ok", "⏳ Spotify bağlantısı okunuyor ve arka plan sesi hazırlanıyor...");
+    try {
+      const canonicalUrl = `https://open.spotify.com/${spType}/${spId}`;
+      const resp = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(canonicalUrl)}`);
+      if (resp.ok) {
+        const meta = await resp.json();
+        const rawTitle = (meta.title || "").trim();
+        const rawAuthor = (meta.author_name || "").trim();
+        const displayTitle = rawAuthor && !rawTitle.toLowerCase().includes(rawAuthor.toLowerCase())
+          ? `${rawAuthor} — ${rawTitle}`
+          : (rawTitle || "Spotify Şarkısı");
+
+        document.getElementById("spotifyDockStatus").textContent = `🟢 ${displayTitle.slice(0, 22)}`;
+        document.getElementById("spotifyTrackOpt").textContent = `🟢 ${displayTitle.slice(0, 24)}`;
+        TRACK_META.spotify.short = (rawTitle || "Spotify").slice(0, 11);
+        if (state.track === "spotify") {
+          document.getElementById("musicShortLabel").textContent = TRACK_META.spotify.short;
+        }
+
+        if (spType === "track" && rawTitle) {
+          const query = cleanSongQueryString(rawTitle, rawAuthor);
+          const searchIn = document.getElementById("songSearchInput");
+          if (searchIn && query) searchIn.value = query;
+          const tracks = await searchSongsCatalog(query);
+          if (tracks.length > 0) {
+            renderSongSearchResults(tracks);
+            const best = tracks[0];
+            state.customAudioUrl = best.previewUrl;
+            state.customSongTitle = `${best.artistName} — ${best.trackName}`.slice(0, 60);
+            const fullLbl = `${best.artistName} — ${best.trackName}`;
+            document.getElementById("spotifyDockStatus").textContent = `🟢 ${fullLbl.slice(0, 22)}`;
+            document.getElementById("spotifyTrackOpt").textContent = `🟢 ${fullLbl.slice(0, 24)}`;
+            TRACK_META.spotify.short = (best.trackName || "Spotify").slice(0, 11);
+            if (state.track === "spotify") {
+              document.getElementById("musicShortLabel").textContent = TRACK_META.spotify.short;
+              if (!spotifyWidgetPlaying) {
+                const ext = document.getElementById("externalAudio");
+                if (ext) {
+                  ext.src = state.customAudioUrl;
+                  ext.volume = state.musicVolume;
+                  ext.play().catch(() => {});
+                }
+              }
+            }
+            updateSpotifyStatus("ok", `✅ Spotify şarkısı bağlandı ve arka planda otomatik çalıyor: ${fullLbl} (İstersen sol alttaki resmi Spotify oynatıcısından da dinleyebilirsin!)`);
+            showToast(`🟢 Spotify Bağlandı: ${fullLbl}`);
+            return;
+          }
+        }
+
+        updateSpotifyStatus("ok", `✅ Resmi Spotify oynatıcısı sol altta açıldı (${displayTitle})! Dinlemek için sol alttaki Spotify kartında ▶ düğmesine dokunabilirsin.`);
+        showToast(`🟢 Spotify Hazır: ${displayTitle}`);
+        return;
+      }
+    } catch (_) {}
+
+    updateSpotifyStatus("ok", "✅ Resmi Spotify oynatıcısı sol altta açıldı! Sol alttaki Spotify kartından ▶ düğmesine dokunarak başlatabilirsin.");
+  }
+
+  function updateYtStatus(kind, text) {
+    const box = document.getElementById("ytStatusBox");
+    if (!box) return;
+    box.className = `yt-status-box ${kind || ""}`;
+    box.textContent = text;
+  }
+
+  // Polyphonic Web Audio Engine
+  let audioCtx = null, masterMusicGain = null, reverbNode = null, windGainNode = null, windFilterNode = null;
+  let musicSchedulerTimer = null, musicStepIdx = 0, musicPlaying = false;
+  let micStream = null, micAnalyser = null, micFreqData = null, micActive = false, lastChimeTime = 0;
+
+  function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  const CHORD_PROG = [
+    { bass: 45, notes: [57, 60, 64, 67, 71], mel: [76, 74, 72, 71] },
+    { bass: 41, notes: [53, 57, 60, 64, 69], mel: [72, 76, 74, 69] },
+    { bass: 48, notes: [55, 60, 64, 67, 71], mel: [79, 76, 74, 72] },
+    { bass: 43, notes: [55, 59, 62, 64, 67], mel: [74, 72, 71, 67] }
+  ];
+
+  function createLushReverbImpulse(ctx) {
+    const len = Math.floor(ctx.sampleRate * 2.3);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.45;
+    }
+    const conv = ctx.createConvolver();
+    conv.buffer = buf;
+    return conv;
+  }
+
+  function ensureAudioContext() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        masterMusicGain = audioCtx.createGain();
+        masterMusicGain.gain.value = ["off", "youtube", "spotify", "custom"].includes(state.track) ? 0.0001 : state.musicVolume * 0.55;
+        masterMusicGain.connect(audioCtx.destination);
+
+        reverbNode = createLushReverbImpulse(audioCtx);
+        const wetGain = audioCtx.createGain();
+        wetGain.gain.value = 0.52;
+        reverbNode.connect(wetGain);
+        wetGain.connect(masterMusicGain);
+
+        const bufSize = audioCtx.sampleRate * 2;
+        const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const out = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + white * 0.0990460;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          out[i] = (b0 + b1 + b2 + white * 0.1848) * 0.05;
+        }
+        const noiseSrc = audioCtx.createBufferSource();
+        noiseSrc.buffer = noiseBuf; noiseSrc.loop = true;
+        windFilterNode = audioCtx.createBiquadFilter();
+        windFilterNode.type = "bandpass"; windFilterNode.frequency.value = 380; windFilterNode.Q.value = 0.85;
+        windGainNode = audioCtx.createGain(); windGainNode.gain.value = 0.0001;
+        noiseSrc.connect(windFilterNode); windFilterNode.connect(windGainNode); windGainNode.connect(audioCtx.destination);
+        noiseSrc.start(0);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (_) { return null; }
+  }
+
+  function playSynthNote(freq, startTime, duration, opts) {
+    if (!audioCtx || !masterMusicGain) return;
+    try {
+      const osc1 = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
+      osc1.type = opts.type1 || "triangle"; osc2.type = opts.type2 || "sine";
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * (opts.detuneRatio || 1.0018), startTime);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(opts.cutoffStart || 1400, startTime);
+      filter.frequency.exponentialRampToValueAtTime(opts.cutoffEnd || 420, startTime + duration);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(opts.gain || 0.08, startTime + (opts.attack || 0.035));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc1.connect(filter); osc2.connect(filter); filter.connect(gain);
+      gain.connect(masterMusicGain);
+      if (reverbNode) gain.connect(reverbNode);
+      osc1.start(startTime); osc2.start(startTime);
+      osc1.stop(startTime + duration + 0.04); osc2.stop(startTime + duration + 0.04);
+    } catch (_) {}
+  }
+
+  function scheduleMusicTick() {
+    if (!musicPlaying || state.tabHidden || state.track === "off" || state.track === "youtube") return;
+    const extAudio = document.getElementById("externalAudio");
+    if (state.track === "spotify") {
+      if (state.customAudioUrl && !spotifyWidgetPlaying) {
+        if (extAudio && extAudio.paused) {
+          if (extAudio.src !== state.customAudioUrl) extAudio.src = state.customAudioUrl;
+          extAudio.volume = state.musicVolume;
+          extAudio.play().catch(() => {});
+        }
+      }
+      return;
+    }
+    if (state.track === "custom" && state.customAudioUrl) {
+      if (extAudio && extAudio.paused) { extAudio.volume = state.musicVolume; extAudio.play().catch(() => {}); }
+      return;
+    } else if (extAudio && !extAudio.paused) extAudio.pause();
+
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.03;
+    const bar = Math.floor(musicStepIdx / 8) % CHORD_PROG.length;
+    const beat = musicStepIdx % 8;
+    const chord = CHORD_PROG[bar];
+
+    if (state.track === "piano") {
+      if (beat === 0) playSynthNote(midiHz(chord.bass), now, 2.6, { type1: "triangle", type2: "sine", cutoffStart: 680, cutoffEnd: 220, gain: 0.11, attack: 0.03 });
+      playSynthNote(midiHz(chord.notes[beat % chord.notes.length]), now, 1.55, { type1: "triangle", type2: "sine", cutoffStart: 1350, cutoffEnd: 380, gain: 0.065, attack: 0.025 });
+      if (beat % 2 === 1) playSynthNote(midiHz(chord.mel[Math.floor(beat / 2) % chord.mel.length]), now + 0.02, 1.75, { type1: "sine", type2: "triangle", cutoffStart: 1900, cutoffEnd: 560, gain: 0.055, attack: 0.03 });
+    } else if (state.track === "musicbox") {
+      playSynthNote(midiHz(chord.notes[(beat * 2) % chord.notes.length] + 12), now, 1.4, { type1: "sine", type2: "sine", detuneRatio: 1.0008, cutoffStart: 3600, cutoffEnd: 1200, gain: 0.062, attack: 0.008 });
+      if (beat === 0 || beat === 4) playSynthNote(midiHz(chord.bass + 12), now, 1.9, { type1: "sine", type2: "triangle", cutoffStart: 1200, cutoffEnd: 400, gain: 0.055, attack: 0.015 });
+      if (beat === 2 || beat === 6) playSynthNote(midiHz(chord.mel[(beat >> 1) % chord.mel.length] + 12), now, 1.5, { type1: "sine", type2: "sine", cutoffStart: 4200, cutoffEnd: 1400, gain: 0.048, attack: 0.008 });
+    } else if (state.track === "guitar") {
+      if (beat === 0 || beat === 4) playSynthNote(midiHz(chord.bass), now, 1.8, { type1: "sawtooth", type2: "triangle", cutoffStart: 820, cutoffEnd: 240, gain: 0.072, attack: 0.012 });
+      const pickOrder = [0, 2, 1, 3, 4, 2, 3, 1];
+      playSynthNote(midiHz(chord.notes[pickOrder[beat] % chord.notes.length]), now, 1.25, { type1: "sawtooth", type2: "triangle", cutoffStart: 1550, cutoffEnd: 390, gain: 0.052, attack: 0.010 });
+    } else if (state.track === "ambient") {
+      if (beat === 0) {
+        playSynthNote(midiHz(chord.bass), now, 3.6, { type1: "sine", type2: "triangle", cutoffStart: 480, cutoffEnd: 210, gain: 0.095, attack: 0.55 });
+        for (let k = 0; k < 3; k++) playSynthNote(midiHz(chord.notes[k]), now, 3.5, { type1: "triangle", type2: "sine", detuneRatio: 1.0035, cutoffStart: 780, cutoffEnd: 320, gain: 0.045, attack: 0.65 });
+      }
+      if (beat === 3 || beat === 7) playSynthNote(midiHz(chord.mel[(beat >> 1) % chord.mel.length] + 12), now, 1.9, { type1: "sine", type2: "sine", cutoffStart: 2800, cutoffEnd: 800, gain: 0.038, attack: 0.02 });
+    }
+    musicStepIdx++;
+  }
+
+  function startBackgroundMusic() {
+    if (state.track === "off") { stopBackgroundMusic(); return; }
+    ensureAudioContext();
+
+    if (state.track === "youtube" && state.ytVideoId) {
+      if (masterMusicGain && audioCtx) masterMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+      const ext = document.getElementById("externalAudio");
+      if (ext && !ext.paused) ext.pause();
+      unmountSpotifyPlayer();
+      document.getElementById("ytDock").classList.add("active");
+      mountAndPlayYouTube(state.ytVideoId, true);
+      musicPlaying = true;
+      return;
+    }
+
+    if (state.track === "spotify" && state.spotifyRef) {
+      if (masterMusicGain && audioCtx) masterMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+      sendYtCommand("pauseVideo");
+      document.getElementById("ytDock").classList.remove("active");
+      document.getElementById("spotifyDock").classList.add("active");
+      mountAndPlaySpotify(state.spotifyRef);
+      if (state.customAudioUrl && !spotifyWidgetPlaying) {
+        const ext = document.getElementById("externalAudio");
+        if (ext) {
+          if (ext.src !== state.customAudioUrl) ext.src = state.customAudioUrl;
+          ext.volume = state.musicVolume;
+          ext.play().catch(() => {});
+        }
+      }
+      if (!musicPlaying) {
+        musicPlaying = true;
+        clearInterval(musicSchedulerTimer);
+        musicSchedulerTimer = setInterval(scheduleMusicTick, 440);
+      }
+      return;
+    }
+
+    sendYtCommand("pauseVideo");
+    document.getElementById("ytDock").classList.remove("active");
+    unmountSpotifyPlayer();
+
+    if (masterMusicGain && audioCtx) {
+      const targetVol = state.track === "custom" ? 0.0001 : Math.max(0.0001, state.musicVolume * 0.55);
+      masterMusicGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.12);
+    }
+    if (state.track === "custom" && state.customAudioUrl) {
+      const ext = document.getElementById("externalAudio");
+      if (ext) { if (ext.src !== state.customAudioUrl) ext.src = state.customAudioUrl; ext.volume = state.musicVolume; ext.play().catch(() => {}); }
+    }
+    if (!musicPlaying) {
+      musicPlaying = true;
+      scheduleMusicTick();
+      clearInterval(musicSchedulerTimer);
+      musicSchedulerTimer = setInterval(scheduleMusicTick, 440);
+    }
+  }
+
+  function stopBackgroundMusic() {
+    musicPlaying = false;
+    clearInterval(musicSchedulerTimer);
+    const ext = document.getElementById("externalAudio");
+    if (ext && !ext.paused) ext.pause();
+    sendYtCommand("pauseVideo");
+    unmountSpotifyPlayer();
+    if (masterMusicGain && audioCtx) { try { masterMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15); } catch (_) {} }
+  }
+
+  function setMusicTrack(newTrack) {
+    state.track = newTrack;
+    const ext = document.getElementById("externalAudio");
+    if (newTrack !== "custom" && newTrack !== "spotify" && ext && !ext.paused) ext.pause();
+    if (newTrack !== "youtube") sendYtCommand("pauseVideo");
+    if (newTrack !== "spotify") unmountSpotifyPlayer();
+    document.getElementById("ytDock").classList.toggle("active", newTrack === "youtube" && !!state.ytVideoId);
+    document.getElementById("spotifyDock").classList.toggle("active", newTrack === "spotify" && !!state.spotifyRef);
+
+    const meta = TRACK_META[newTrack] || TRACK_META.piano;
+    document.getElementById("musicIcon").textContent = meta.icon;
+    document.getElementById("musicShortLabel").textContent = meta.short;
+    document.getElementById("musicBtn").classList.toggle("active", newTrack !== "off");
+    document.querySelectorAll("#musicDropdown .music-opt").forEach(b => b.classList.toggle("active", b.getAttribute("data-track") === newTrack));
+    document.querySelectorAll("#trackGrid .choice-card").forEach(b => b.classList.toggle("active", b.getAttribute("data-track") === newTrack));
+    if (newTrack === "off") stopBackgroundMusic();
+    else { musicPlaying = false; startBackgroundMusic(); }
+  }
+
+  function updateWindAudio(intensity) {
+    if (!audioCtx || !windGainNode || !windFilterNode) return;
+    try {
+      const targetGain = state.track !== "off" ? Math.min(0.15, intensity * 0.11) : 0.0001;
+      const now = audioCtx.currentTime;
+      windGainNode.gain.setTargetAtTime(Math.max(0.0001, targetGain), now, 0.08);
+      windFilterNode.frequency.setTargetAtTime(320 + intensity * 540, now, 0.1);
+    } catch (_) {}
+  }
+
+  function playSparkChime(boost = 1) {
+    if (["off", "youtube", "spotify", "custom"].includes(state.track)) return;
+    const nowPerf = performance.now();
+    if (boost <= 1 && nowPerf - lastChimeTime < 95) return;
+    lastChimeTime = nowPerf;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+    playSynthNote(notes[Math.floor(Math.random() * notes.length)], ctx.currentTime, 0.75, { type1: "sine", type2: "sine", cutoffStart: 3200, cutoffEnd: 900, gain: 0.024 * boost, attack: 0.01 });
+  }
+
+  /* =========================================================================
+   * 5. MICROPHONE BREATH DETECTOR
+   * ========================================================================= */
+  async function toggleMicrophone() {
+    const micBtn = document.getElementById("micBtn"), micLabel = document.getElementById("micLabel"), meterWrap = document.getElementById("breathMeterWrap");
+    if (micActive) {
+      micActive = false;
+      if (micStream) { try { micStream.getTracks().forEach(tr => tr.stop()); } catch (_) {} micStream = null; }
+      micAnalyser = null; state.micBreathLevel = 0;
+      micBtn.classList.remove("listening", "active"); micLabel.textContent = "Mikrofonu Aç"; meterWrap.classList.remove("visible");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast("Bu çerçevede mikrofon kısıtlı; parmağınla kaydırarak veya Üfle butonuyla üfleyebilirsin.");
+      return;
+    }
+    try {
+      const ctx = ensureAudioContext();
+      if (ctx && ctx.state === "suspended") await ctx.resume();
+      if (!musicPlaying && state.track !== "off") startBackgroundMusic();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const src = audioCtx.createMediaStreamSource(micStream);
+      micAnalyser = audioCtx.createAnalyser();
+      micAnalyser.fftSize = 256; micAnalyser.smoothingTimeConstant = 0.68;
+      src.connect(micAnalyser);
+      micFreqData = new Uint8Array(micAnalyser.frequencyBinCount);
+      micActive = true;
+      micBtn.classList.add("listening", "active"); micLabel.textContent = "Üflemeyi Dinliyor"; meterWrap.classList.add("visible");
+      showToast("🌬️ Mikrofon hazır! Ekrana hafifçe üfle...");
+    } catch (_) {
+      showToast("Mikrofon izni kısıtlı; parmağınla kaydırarak veya Üfle butonuyla devam edebilirsin 🌬️");
+    }
+  }
+
+  function sampleMicrophoneBreath() {
+    if (!micActive || !micAnalyser || !micFreqData) return 0;
+    try {
+      micAnalyser.getByteFrequencyData(micFreqData);
+      let lowMid = 0, highBroad = 0;
+      for (let i = 1; i < 16 && i < micFreqData.length; i++) lowMid += micFreqData[i];
+      for (let i = 16; i < 56 && i < micFreqData.length; i++) highBroad += micFreqData[i];
+      const rawScore = ((lowMid / 15) * 0.58 + (highBroad / 40) * 0.65) / 255;
+      const floor = 0.24 - state.micSensitivity * 0.18;
+      const norm = Math.max(0, (rawScore - floor) / Math.max(0.14, 0.45 - state.micSensitivity * 0.24));
+      state.micBreathLevel += (Math.min(1.35, norm) - state.micBreathLevel) * 0.25;
+      const fill = document.getElementById("breathMeterFill"), dot = document.getElementById("micDot");
+      if (fill) fill.style.width = `${Math.min(100, Math.round(state.micBreathLevel * 100))}%`;
+      if (dot) dot.style.transform = `scale(${(1 + Math.min(0.9, state.micBreathLevel * 0.85)).toFixed(2)})`;
+      return state.micBreathLevel;
+    } catch (_) { return 0; }
+  }
+
+  /* =========================================================================
+   * 6. PARTICLE ENGINE, ETERNAL LEFT-STEM SEEDS ('a' & '♥') & 4 SCENES
+   * ========================================================================= */
+  const MAX_SEEDS = 2400;
+  const sNx = new Float32Array(MAX_SEEDS), sNy = new Float32Array(MAX_SEEDS), sNz = new Float32Array(MAX_SEEDS);
+  const sRad = new Float32Array(MAX_SEEDS), sDetachOrder = new Float32Array(MAX_SEEDS);
+  const pX = new Float32Array(MAX_SEEDS), pY = new Float32Array(MAX_SEEDS), pVx = new Float32Array(MAX_SEEDS), pVy = new Float32Array(MAX_SEEDS);
+  const pPhase = new Float32Array(MAX_SEEDS), pFlightTime = new Float32Array(MAX_SEEDS), pEnergy = new Float32Array(MAX_SEEDS);
+  const tX = new Float32Array(MAX_SEEDS), tY = new Float32Array(MAX_SEEDS), tScale = new Float32Array(MAX_SEEDS);
+  const tRole = new Uint8Array(MAX_SEEDS), pState = new Uint8Array(MAX_SEEDS), pChar = new Uint8Array(MAX_SEEDS);
+  const pSphereColor = new Uint8Array(MAX_SEEDS), pTextColor = new Uint8Array(MAX_SEEDS);
+
+  const STAR_COUNT = 105, starX = new Float32Array(STAR_COUNT), starY = new Float32Array(STAR_COUNT), starSize = new Float32Array(STAR_COUNT), starPhase = new Float32Array(STAR_COUNT);
+  const GRASS_COUNT = 46, grassXRatio = new Float32Array(GRASS_COUNT), grassHeight = new Float32Array(GRASS_COUNT), grassLean = new Float32Array(GRASS_COUNT), grassPhase = new Float32Array(GRASS_COUNT), grassLayer = new Uint8Array(GRASS_COUNT);
+  const CORE_COUNT = 64, coreDx = new Float32Array(CORE_COUNT), coreDy = new Float32Array(CORE_COUNT), coreCharIdx = new Uint8Array(CORE_COUNT);
+
+  function hasStemScene() {
+    return state.scene === "dandelion" || state.scene === "chat";
+  }
+
+  function isEternalStemSeed(i) {
+    return state.eternalEnabled && hasStemScene() && (i === 0 || i === 1);
+  }
+
+  function configureEternalSeeds() {
+    const sign = state.eternalSide === "right" ? 1 : -1;
+    sNx[0] = 0.95 * sign; sNy[0] = -0.20; sNz[0] = 0.32; sRad[0] = 1.07; sDetachOrder[0] = 999;
+    pChar[0] = ETERNAL_SLOT_1; pSphereColor[0] = 0; pPhase[0] = 0.4;
+
+    sNx[1] = 0.97 * sign; sNy[1] = 0.02;  sNz[1] = 0.34; sRad[1] = 1.05; sDetachOrder[1] = 999;
+    pChar[1] = ETERNAL_SLOT_2; pSphereColor[1] = 3; pPhase[1] = 1.1;
+
+    if (state.eternalEnabled && hasStemScene()) {
+      pState[0] = 0; pState[1] = 0;
+      const p0 = getAttachedSeedWorldPos(0, state.time), p1 = getAttachedSeedWorldPos(1, state.time);
+      pX[0] = p0.x; pY[0] = p0.y; pX[1] = p1.x; pY[1] = p1.y;
+    }
+  }
+
+  function initEnvironment() {
+    for (let i = 0; i < STAR_COUNT; i++) { starX[i] = Math.random(); starY[i] = Math.random() * 0.86; starSize[i] = 0.7 + Math.random() * 1.6; starPhase[i] = Math.random() * Math.PI * 2; }
+    for (let i = 0; i < GRASS_COUNT; i++) { grassXRatio[i] = (i / GRASS_COUNT) + (Math.random() - 0.5) * 0.03; grassHeight[i] = 28 + Math.random() * 54; grassLean[i] = -0.15 + Math.random() * 0.45; grassPhase[i] = Math.random() * Math.PI * 2; grassLayer[i] = i % 3 === 0 ? 1 : 0; }
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < CORE_COUNT; i++) { const r = Math.sqrt(i / CORE_COUNT), th = i * golden; coreDx[i] = Math.cos(th) * r; coreDy[i] = Math.sin(th) * r * 0.82; coreCharIdx[i] = i % CORE_CHARS.length; }
+  }
+
+  function computeSceneLayout() {
+    const W = state.width, H = state.height, portrait = H > W * 1.05;
+    if (state.scene === "chat") {
+      const box = document.getElementById("chatFlowerBox");
+      if (box) {
+        const rect = box.getBoundingClientRect();
+        if (rect.width > 40 && rect.height > 40) {
+          state.stemBaseX = rect.left + rect.width * 0.44; state.stemBaseY = rect.bottom - 14;
+          state.sphereRadius = Math.min(rect.width, rect.height) * 0.25;
+          state.flowerX = rect.left + rect.width * 0.47; state.flowerY = rect.top + rect.height * 0.49;
+          return;
+        }
+      }
+    }
+    if (state.scene === "stardust" || state.scene === "lanterns") {
+      state.sphereRadius = Math.max(72, Math.min(135, Math.min(W, H) * 0.22));
+      state.flowerX = W * 0.50; state.flowerY = portrait ? H * 0.54 : H * 0.52;
+      state.stemBaseX = state.flowerX; state.stemBaseY = H;
+      return;
+    }
+    if (portrait) {
+      state.sphereRadius = Math.max(46, Math.min(76, W * 0.165));
+      state.stemBaseX = W * 0.24; state.stemBaseY = H - 2; state.flowerX = W * 0.29; state.flowerY = Math.min(H * 0.64, H - 195);
+    } else {
+      state.sphereRadius = Math.max(60, Math.min(96, Math.min(W, H) * 0.135));
+      state.stemBaseX = W * 0.19; state.stemBaseY = H + 4; state.flowerX = W * 0.235; state.flowerY = H * 0.56;
+    }
+  }
+
+  function getCurrentHeadCenter() {
+    if (state.scene === "stardust" || state.scene === "lanterns") return { x: state.flowerX, y: state.flowerY };
+    const stemLen = state.stemBaseY - state.flowerY, bend = state.stemAngle;
+    return { x: state.flowerX + Math.sin(bend) * stemLen * 0.46, y: state.flowerY + (1 - Math.cos(bend)) * stemLen * 0.28 };
+  }
+
+  function getAttachedSeedWorldPos(i, timeSec) {
+    const head = getCurrentHeadCenter(), W = state.width, H = state.height;
+    if (state.scene === "stardust") {
+      const arm = (i % 3) * ((Math.PI * 2) / 3), rNorm = Math.sqrt((i + 1) / state.seedCount);
+      const angle = arm + rNorm * 5.2 + timeSec * (0.28 - rNorm * 0.11) + pPhase[i] * 0.18;
+      const rad = state.sphereRadius * (0.18 + rNorm * 1.45);
+      return { x: head.x + Math.cos(angle) * rad * 1.25, y: head.y + Math.sin(angle) * rad * 0.82 };
+    }
+    if (state.scene === "lanterns") {
+      const col = ((i * 67) % 1000) / 1000, speed = 14 + (i % 9) * 3.2;
+      const rawY = H * 0.88 - ((timeSec * speed + i * 19.7) % (H * 0.72));
+      return { x: W * (0.12 + col * 0.76) + Math.sin(timeSec * 0.9 + pPhase[i]) * (24 + (i % 5) * 8), y: rawY };
+    }
+    const R = state.sphereRadius * sRad[i];
+    const breathe = Math.sin(timeSec * 1.35 + sNy[i] * 2.1) * 0.045 + state.stemAngle * 0.35;
+    const cosB = Math.cos(breathe), sinB = Math.sin(breathe);
+    const rx = sNx[i] * cosB - sNy[i] * sinB, ry = sNx[i] * sinB + sNy[i] * cosB;
+    const persp = 1 + sNz[i] * 0.14;
+    return { x: head.x + rx * R * persp + Math.sin(timeSec * 2.6 + pPhase[i]) * 0.55, y: head.y + ry * R * persp + Math.cos(timeSec * 2.1 + pPhase[i]) * 0.8 };
+  }
+
+  function initSeeds(snap = true) {
+    const N = state.seedCount, golden = Math.PI * (3 - Math.sqrt(5));
+    const regularCharCount = CODE_CHARS.length - 2; // 0..33
+    for (let i = 0; i < N; i++) {
+      const ny = 1 - 2 * ((i + 0.5) / N), rProj = Math.sqrt(Math.max(0, 1 - ny * ny));
+      const th = i * golden, nx = Math.cos(th) * rProj, nz = Math.sin(th) * rProj;
+      sNx[i] = nx; sNy[i] = ny; sNz[i] = nz;
+      const shell = i % 5 === 0 ? (0.58 + (i % 11) * 0.024) : (0.88 + ((i * 7) % 17) * 0.01);
+      sRad[i] = shell;
+      sDetachOrder[i] = nx + (((i * 73) % 97) / 97 - 0.5) * 0.34 - ny * 0.12;
+      pChar[i] = (i * 13 + 5) % regularCharCount;
+      pPhase[i] = ((i * 37) % 100) / 100 * Math.PI * 2;
+      pSphereColor[i] = shell < 0.78 ? 2 : (nz > 0.25 ? 0 : 1);
+      const cRoll = (i * 19) % 10;
+      pTextColor[i] = cRoll < 3 ? 2 : (cRoll < 6 ? 3 : (cRoll < 8 ? 1 : (cRoll === 8 ? 4 : 0)));
+      if (snap) {
+        const pos = getAttachedSeedWorldPos(i, 0);
+        pX[i] = pos.x; pY[i] = pos.y; pVx[i] = 0; pVy[i] = 0; pState[i] = 0; pFlightTime[i] = 0; pEnergy[i] = 0;
+      }
+    }
+    if (state.eternalEnabled) configureEternalSeeds();
+  }
+
+  /* =========================================================================
+   * 7. ORGANIC IRREGULAR RAZOR-SHARP TYPOGRAPHY SAMPLER
+   * ========================================================================= */
+  const maskCanvas = document.createElement("canvas");
+  const maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
+
+  function splitSmartLines(rawMsg, portrait) {
+    const clean = (rawMsg || "İYİ Kİ VARSIN").trim().replace(/\r/g, "");
+    if (!clean) return ["İYİ Kİ", "VARSIN"];
+    if (clean.includes("\n")) return clean.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 4);
+    const words = clean.split(/\s+/);
+    if (clean.length <= (portrait ? 8 : 14) || words.length === 1) return [clean];
+    if (portrait && clean.length > 28 && words.length >= 4) {
+      const q = Math.ceil(words.length / 4);
+      return [words.slice(0, q).join(" "), words.slice(q, q * 2).join(" "), words.slice(q * 2, q * 3).join(" "), words.slice(q * 3).join(" ")].filter(Boolean);
+    }
+    if (clean.length > (portrait ? 18 : 26) && words.length >= 3) {
+      const third = Math.ceil(words.length / 3);
+      return [words.slice(0, third).join(" "), words.slice(third, third * 2).join(" "), words.slice(third * 2).join(" ")].filter(Boolean);
+    }
+    let bestSplit = 1, bestDiff = 999;
+    for (let k = 1; k < words.length; k++) {
+      const diff = Math.abs(words.slice(0, k).join(" ").length - words.slice(k).join(" ").length);
+      if (diff < bestDiff) { bestDiff = diff; bestSplit = k; }
+    }
+    return [words.slice(0, bestSplit).join(" "), words.slice(bestSplit).join(" ")];
+  }
+
+  function seededNoise(seed) { const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453123; return s - Math.floor(s); }
+
+  function sampleTextTargets() {
+    const W = Math.max(320, Math.floor(state.width)), H = Math.max(320, Math.floor(state.height));
+    const portrait = H > W * 1.05, N = state.seedCount;
+    maskCanvas.width = W; maskCanvas.height = H; maskCtx.clearRect(0, 0, W, H);
+    const lines = splitSmartLines(state.message, portrait);
+
+    const drawerEl = document.getElementById("settingsDrawer");
+    const drawerOpen = !portrait && W > 860 && drawerEl && drawerEl.classList.contains("open");
+    const usableW = drawerOpen ? Math.max(400, W - 445) : W;
+
+    let regionCx, regionCy, regionMaxW, regionMaxH;
+    if (state.scene === "chat" || state.scene === "stardust" || state.scene === "lanterns") {
+      regionCx = usableW * 0.50; regionCy = H * 0.39; regionMaxW = Math.min(usableW * 0.86, 760); regionMaxH = H * 0.42;
+    } else if (portrait) {
+      regionCx = W * 0.52; regionCy = H * 0.32; regionMaxW = W * 0.86; regionMaxH = H * 0.34;
+    } else if (drawerOpen) {
+      regionCx = Math.max(W * 0.34, usableW * 0.57); regionCy = H * 0.42; regionMaxW = Math.max(300, usableW * 0.72); regionMaxH = H * 0.52;
+    } else {
+      regionCx = W * 0.56; regionCy = H * 0.42; regionMaxW = W * 0.62; regionMaxH = H * 0.52;
+    }
+
+    const longestChars = Math.max(...lines.map(l => l.length), 4);
+    let baseFont = Math.min(regionMaxW / (longestChars * 0.78), regionMaxH / (lines.length * 1.48));
+    baseFont = Math.max(34, Math.min(portrait ? 84 : 114, baseFont)) * state.textScale;
+
+    maskCtx.font = `800 ${Math.round(baseFont)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
+    maskCtx.textBaseline = "middle"; maskCtx.textAlign = "center";
+    const tracking = baseFont * 0.125, lineHeight = baseFont * 1.52, irr = state.irregularity;
+
+    let maxMeasuredW = 10;
+    const lineGlyphMetrics = lines.map(line => {
+      const chars = Array.from(line);
+      const widths = chars.map(ch => ch === " " ? baseFont * 0.36 : maskCtx.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, chars.length - 1) * tracking;
+      if (totalW > maxMeasuredW) maxMeasuredW = totalW;
+      return { chars, widths, totalW };
+    });
+
+    const fitRatio = maxMeasuredW > regionMaxW ? (regionMaxW / maxMeasuredW) : 1;
+    const finalFont = baseFont * fitRatio, finalTracking = tracking * fitRatio, finalLineH = lineHeight * fitRatio;
+    const effIrr = finalFont < 42 ? irr * 0.65 : irr;
+    maskCtx.font = `800 ${Math.round(finalFont)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
+
+    const totalBlockH = (lines.length - 1) * finalLineH, startY = regionCy - totalBlockH * 0.5;
+    const dedEl = document.getElementById("dedicationOverlay");
+    if (dedEl) {
+      dedEl.style.left = `${Math.round(regionCx)}px`;
+      dedEl.style.top = `${Math.round(startY + totalBlockH + finalFont * 0.85)}px`;
+      dedEl.textContent = state.subtitle ? state.subtitle : "";
+    }
+
+    const letterBoxes = [];
+    let globalCharIdx = 0;
+    for (let li = 0; li < lineGlyphMetrics.length; li++) {
+      const { chars, widths, totalW } = lineGlyphMetrics[li];
+      let cursorX = regionCx - (totalW * fitRatio) * 0.5;
+      const lineY = startY + li * finalLineH;
+      for (let ci = 0; ci < chars.length; ci++) {
+        const ch = chars[ci], cw = widths[ci] * fitRatio;
+        globalCharIdx++;
+        if (ch !== " ") {
+          const n1 = seededNoise(globalCharIdx * 3.1) - 0.5, n2 = seededNoise(globalCharIdx * 7.7) - 0.5;
+          const n3 = seededNoise(globalCharIdx * 11.3) - 0.5, n4 = seededNoise(globalCharIdx * 17.9) - 0.5;
+          const cx = cursorX + cw * 0.5 + n4 * finalFont * 0.05 * effIrr;
+          const cy = lineY + Math.sin(globalCharIdx * 1.45) * finalFont * 0.075 * effIrr + n1 * finalFont * 0.16 * effIrr;
+          maskCtx.save();
+          maskCtx.translate(cx, cy);
+          maskCtx.rotate(n2 * 0.25 * effIrr);
+          maskCtx.scale(1 + n3 * 0.16 * effIrr, 1 + n3 * 0.16 * effIrr);
+          maskCtx.fillStyle = "#ffffff";
+          maskCtx.fillText(ch, 0, 0);
+          maskCtx.restore();
+          letterBoxes.push({ x0: cx - cw * 0.62, x1: cx + cw * 0.62, y0: cy - finalFont * 0.66, y1: cy + finalFont * 0.62 });
+        }
+        cursorX += cw + finalTracking;
+      }
+    }
+
+    const img = maskCtx.getImageData(0, 0, W, H).data;
+    const edgePts = [], interiorPts = [], step = 2;
+    const minX = Math.max(step, Math.floor(regionCx - regionMaxW * 0.6)), maxX = Math.min(W - step - 1, Math.ceil(regionCx + regionMaxW * 0.6));
+    const minY = Math.max(step, Math.floor(regionCy - regionMaxH * 0.72)), maxY = Math.min(H - step - 1, Math.ceil(regionCy + regionMaxH * 0.72));
+
+    for (let y = minY; y <= maxY; y += step) {
+      const rowOffset = y * W;
+      for (let x = minX; x <= maxX; x += step) {
+        if (img[(rowOffset + x) * 4 + 3] > 118) {
+          const isEdge = img[(rowOffset + x - step) * 4 + 3] <= 118 || img[(rowOffset + x + step) * 4 + 3] <= 118 ||
+                         img[((y - step) * W + x) * 4 + 3] <= 118 || img[((y + step) * W + x) * 4 + 3] <= 118;
+          if (isEdge) edgePts.push(x, y); else interiorPts.push(x, y);
+        }
+      }
+    }
+
+    const numEdgePts = edgePts.length >> 1, numIntPts = interiorPts.length >> 1;
+    if (numEdgePts + numIntPts < 20) return;
+
+    const reserved = (state.eternalEnabled && hasStemScene()) ? 2 : 0;
+    const flyableN = Math.max(10, N - reserved);
+    const pollenQuota = Math.floor(flyableN * 0.072), textQuota = flyableN - pollenQuota;
+    const edgeQuota = Math.min(Math.floor(textQuota * 0.50), Math.max(1, textQuota - 10)), intQuota = textQuota - edgeQuota;
+    const baseGlyphScale = Math.max(0.18, Math.min(0.41, (finalFont / 148)));
+
+    let seedIdx = reserved;
+    for (let k = 0; k < edgeQuota && seedIdx < N; k++) {
+      const pick = Math.floor((k * numEdgePts) / edgeQuota) % numEdgePts;
+      tX[seedIdx] = edgePts[pick * 2] + (seededNoise(seedIdx * 2.3) - 0.5) * 1.1;
+      tY[seedIdx] = edgePts[pick * 2 + 1] + (seededNoise(seedIdx * 5.1) - 0.5) * 1.1;
+      tRole[seedIdx] = 0; tScale[seedIdx] = baseGlyphScale * (0.94 + seededNoise(seedIdx * 9.7) * 0.16);
+      seedIdx++;
+    }
+    const sourcePts = numIntPts > 20 ? interiorPts : edgePts, sourceCount = sourcePts.length >> 1;
+    for (let k = 0; k < intQuota && seedIdx < N; k++) {
+      const pick = (Math.floor((k * sourceCount) / intQuota) + (k % 7) * 7919) % sourceCount;
+      tX[seedIdx] = sourcePts[pick * 2] + (seededNoise(seedIdx * 4.7) - 0.5) * 1.6;
+      tY[seedIdx] = sourcePts[pick * 2 + 1] + (seededNoise(seedIdx * 8.3) - 0.5) * 1.6;
+      tRole[seedIdx] = 1; tScale[seedIdx] = baseGlyphScale * (0.86 + seededNoise(seedIdx * 6.1) * 0.22);
+      seedIdx++;
+    }
+    let attempts = 0;
+    while (seedIdx < N) {
+      attempts++;
+      const box = letterBoxes[seedIdx % Math.max(1, letterBoxes.length)] || { x0: regionCx - 100, x1: regionCx + 100, y0: regionCy - 40, y1: regionCy + 40 };
+      const ang = seededNoise(seedIdx * 13.7 + attempts) * Math.PI * 2;
+      const dist = finalFont * (0.48 + seededNoise(seedIdx * 19.3 + attempts) * 0.72);
+      const bx = (box.x0 + box.x1) * 0.5 + Math.cos(ang) * (dist + (box.x1 - box.x0) * 0.45);
+      const by = (box.y0 + box.y1) * 0.5 + Math.sin(ang) * (dist + (box.y1 - box.y0) * 0.45);
+      let bad = (bx < 14 || bx > W - 14 || by < 48 || by > H - 64);
+      if (!bad) {
+        for (let b = 0; b < letterBoxes.length; b++) {
+          const lb = letterBoxes[b];
+          if (bx > lb.x0 - 8 && bx < lb.x1 + 8 && by > lb.y0 - 8 && by < lb.y1 + 8) { bad = true; break; }
+        }
+      }
+      if (!bad || attempts > 18) {
+        tX[seedIdx] = Math.max(18, Math.min(W - 18, bx)); tY[seedIdx] = Math.max(54, Math.min(H - 72, by));
+        tRole[seedIdx] = 2; tScale[seedIdx] = baseGlyphScale * (0.95 + seededNoise(seedIdx * 3.9) * 0.45);
+        seedIdx++; attempts = 0;
+      }
+    }
+  }
+
+  /* =========================================================================
+   * 8. GUIDED SURPRISE JOURNEY & PREVIEW FLOW
+   * ========================================================================= */
+  function startGuidedJourney(asPreview = false) {
+    if (asPreview) document.body.classList.add("previewing-surprise");
+    for (let i = 0; i < state.seedCount; i++) pState[i] = 0;
+    state.phase = "idle"; state.blowingActive = false; state.blowProgress = -1.35;
+    updateUiForPhase();
+
+    state.journeyStep = 0;
+    renderJourneyStep();
+    document.getElementById("journeyOverlay").classList.remove("hidden");
+  }
+
+  function exitPreviewMode() {
+    document.body.classList.remove("previewing-surprise");
+    state.journeyStep = 3;
+    document.getElementById("journeyOverlay").classList.add("hidden");
+    document.getElementById("settingsDrawer").classList.add("open");
+    document.getElementById("settingsBackdrop").classList.add("open");
+  }
+
+  function renderJourneyStep() {
+    const orb = document.getElementById("journeyOrb"), badge = document.getElementById("journeyBadge");
+    const title = document.getElementById("journeyTitle"), desc = document.getElementById("journeyDesc");
+    const btnIcon = document.getElementById("journeyBtnIcon"), btnText = document.getElementById("journeyBtnText");
+    document.querySelectorAll("#journeyDots span").forEach((d, idx) => d.classList.toggle("active", idx === state.journeyStep));
+    const rec = state.recipient.trim();
+
+    if (state.journeyStep === 0) {
+      orb.textContent = "💌";
+      badge.textContent = state.badgeText || "Senin İçin Özel Hazırlandı ✨";
+      const baseTitle = state.step1Title || "Sana küçük bir sır var...";
+      title.textContent = rec ? `${rec}, ${baseTitle.charAt(0).toLowerCase()}${baseTitle.slice(1)}` : baseTitle;
+      desc.textContent = state.step1Text || DEFAULTS.step1Text;
+      btnIcon.textContent = "✨"; btnText.textContent = "Sürprizi Aç";
+    } else if (state.journeyStep === 1) {
+      orb.textContent = "🌙";
+      badge.textContent = "1. Adım · Bir Dilek Tut";
+      title.textContent = "Önce küçük bir dilek...";
+      desc.textContent = state.step2Text || DEFAULTS.step2Text;
+      btnIcon.textContent = "⭐"; btnText.textContent = "Dileğimi Tuttum";
+    } else if (state.journeyStep === 2) {
+      const sc = SCENES[state.scene] || SCENES.dandelion;
+      orb.textContent = sc.icon;
+      badge.textContent = "Son Adım · Nefesinle Canlandır";
+      title.textContent = "Şimdi ekrana hafifçe üfle 🌬️";
+      desc.textContent = state.step3Text || DEFAULTS.step3Text;
+      btnIcon.textContent = "🌬️"; btnText.textContent = "Sahneye Geç";
+    }
+  }
+
+  function advanceJourneyStep() {
+    ensureAudioContext();
+    startBackgroundMusic();
+    playSparkChime(1.5);
+    if (state.journeyStep < 2) {
+      const card = document.getElementById("journeyCard");
+      card.classList.add("switching");
+      setTimeout(() => { state.journeyStep++; renderJourneyStep(); card.classList.remove("switching"); }, 240);
+    } else {
+      state.journeyStep = 3;
+      document.getElementById("journeyOverlay").classList.add("hidden");
+    }
+  }
+
+  /* =========================================================================
+   * 9. BLOW / RETURN PHYSICS & MODALS
+   * ========================================================================= */
+  let autoBlowBurst = 0;
+  function triggerFullBlowGust() {
+    ensureAudioContext();
+    if (!musicPlaying && state.track !== "off") startBackgroundMusic();
+    if (state.phase === "settled") { startReturnToFlower(); return; }
+    if (state.phase === "returning") state.phase = "blowing";
+    state.blowingActive = true; autoBlowBurst = 1.18; updateUiForPhase();
+  }
+
+  function applyBreathInput(strength, dt) {
+    if (strength <= 0.04 || state.phase === "returning") return;
+    state.windEnergy = Math.min(1.6, Math.max(state.windEnergy, strength));
+    if (state.phase === "idle" || state.phase === "blowing") {
+      if (!state.blowingActive) { state.blowingActive = true; state.blowProgress = -1.28; }
+      state.phase = "blowing";
+      state.blowProgress += strength * dt * 1.95;
+      for (let i = 0; i < state.seedCount; i++) {
+        if (isEternalStemSeed(i)) continue;
+        if (pState[i] === 0 && sDetachOrder[i] <= state.blowProgress) {
+          pState[i] = 1; pFlightTime[i] = 0; pEnergy[i] = 1.0;
+          const speed = (130 + ((i * 29) % 110)) * (0.72 + strength * 0.45);
+          const ang = -0.34 + (((i * 43) % 100) / 100) * 0.56;
+          pVx[i] = Math.cos(ang) * speed + 45; pVy[i] = Math.sin(ang) * speed - 18;
+        }
+      }
+      updateUiForPhase();
+    }
+  }
+
+  function startReturnToFlower() {
+    state.phase = "returning"; state.blowingActive = false; state.blowProgress = -1.35; autoBlowBurst = 0; state.settledTimer = 0;
+    for (let i = 0; i < state.seedCount; i++) if (pState[i] !== 0) { pState[i] = 3; pFlightTime[i] = 0; }
+    document.getElementById("dedicationOverlay").classList.remove("visible");
+    document.getElementById("openLetterBtn").classList.remove("visible");
+    updateUiForPhase();
+  }
+
+  function updateUiForPhase() {
+    const blowIcon = document.getElementById("blowBtnIcon"), blowLabel = document.getElementById("blowBtnLabel");
+    const hint = document.getElementById("hintText"), ded = document.getElementById("dedicationOverlay");
+    const letterBtn = document.getElementById("openLetterBtn");
+    const letterBtnLbl = document.getElementById("openLetterBtnLabel");
+    if (letterBtnLbl) letterBtnLbl.textContent = state.letterBtnLabel || "Sana Özel Notu Aç";
+
+    if (state.phase === "settled") {
+      blowIcon.textContent = "🌸"; blowLabel.textContent = "Tekrar Topla";
+      hint.textContent = "Harflerin üzerinde parmağını gezdirerek rüzgâr estirebilirsin ✨";
+      if (ded && state.subtitle.trim()) ded.classList.add("visible");
+      if (letterBtn) letterBtn.classList.toggle("visible", !!state.letterBody.trim());
+    } else if (state.phase === "returning") {
+      blowIcon.textContent = "✨"; blowLabel.textContent = "Toplanıyor...";
+      hint.textContent = "Kod harfleri tekrar başlangıç noktasına dönüyor...";
+      if (ded) ded.classList.remove("visible");
+      if (letterBtn) letterBtn.classList.remove("visible");
+    } else if (state.phase === "blowing") {
+      blowIcon.textContent = "🌬️"; blowLabel.textContent = "Üflemeye Devam Et";
+      hint.textContent = "Tohumlar rüzgârla savrulup gizli mesaja konuyor...";
+      if (letterBtn) letterBtn.classList.remove("visible");
+    } else {
+      blowIcon.textContent = "🌬️"; blowLabel.textContent = state.blowBtnText || "Ekrana Üfle";
+      hint.textContent = "Mikrofonu açıp ekrana üfle, parmağınla kaydır veya butona bas";
+      if (ded) ded.classList.remove("visible");
+      if (letterBtn) letterBtn.classList.remove("visible");
+    }
+  }
+
+  function openLetterModal() {
+    const sal = document.getElementById("letterSalutationView");
+    const name = state.recipient.trim();
+    sal.textContent = name ? `${name},` : "";
+    sal.style.display = name ? "block" : "none";
+    document.getElementById("letterBodyView").textContent = state.letterBody.trim();
+    document.getElementById("letterSignView").textContent = state.letterSign.trim();
+    document.getElementById("letterBackdrop").classList.add("open");
+    playSparkChime(1.4);
+  }
+
+  /* =========================================================================
+   * 10. RENDER LOOP & POINTER BRUSH
+   * ========================================================================= */
+  let lastHighlightedPhase = "";
+  function syncCodeTerminal(progressRatio) {
+    if (!state.codeVisible) return;
+    document.getElementById("codeProgressBar").style.width = `${Math.round(progressRatio * 100)}%`;
+    let codeKey = "idle", fnLabel = "karahindiba()";
+    if (state.phase === "returning") { codeKey = "returning"; fnLabel = "geri_don()"; }
+    else if (state.phase === "settled") { codeKey = "settled"; fnLabel = "yaziya_kon()"; }
+    else if (state.phase === "blowing") { codeKey = "blowing"; fnLabel = "ufle()"; }
+    else if (state.windEnergy > 0.08) { codeKey = "breeze"; fnLabel = "esinti()"; }
+    if (codeKey !== lastHighlightedPhase) {
+      lastHighlightedPhase = codeKey;
+      document.getElementById("codePhaseTag").textContent = fnLabel;
+      document.querySelectorAll("#codeBody .code-block").forEach(el => {
+        const active = el.getAttribute("data-phase") === codeKey;
+        el.classList.toggle("active", active);
+        if (active) document.getElementById("codeBody").scrollTo({ top: Math.max(0, el.offsetTop - 22), behavior: "smooth" });
+      });
+    }
+  }
+
+  const pointer = { down: false, x: -9999, y: -9999 };
+  function setupPointerEvents(canvas) {
+    canvas.addEventListener("pointerdown", e => {
+      ensureAudioContext();
+      if (!musicPlaying && state.track !== "off" && state.journeyStep >= 3) startBackgroundMusic();
+      pointer.down = true; pointer.x = e.clientX; pointer.y = e.clientY;
+    }, { passive: true });
+    window.addEventListener("pointermove", e => {
+      const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
+      pointer.x = e.clientX; pointer.y = e.clientY;
+      if (state.journeyStep < 3) return;
+      const speed = Math.hypot(dx, dy);
+      if (speed > 4) {
+        const head = getCurrentHeadCenter();
+        const hitRadius = (state.scene === "lanterns" || state.scene === "stardust") ? state.sphereRadius * 3.0 : state.sphereRadius * 2.1;
+        if ((pointer.down || !isMobile) && Math.hypot(e.clientX - head.x, e.clientY - head.y) < hitRadius) {
+          applyBreathInput(Math.min(1.25, speed / 26), 0.032);
+        }
+        const brushRad = isMobile ? 54 : 68, brushRadSq = brushRad * brushRad;
+        for (let i = 0; i < state.seedCount; i++) {
+          if (pState[i] === 1 || pState[i] === 2) {
+            const sdx = pX[i] - e.clientX, sdy = pY[i] - e.clientY, d2 = sdx * sdx + sdy * sdy;
+            if (d2 < brushRadSq) {
+              const d = Math.sqrt(d2), f = 1 - d / brushRad;
+              pVx[i] += (dx * 4.5 + (sdx / (d + 4)) * 42) * f;
+              pVy[i] += (dy * 4.5 + (sdy / (d + 4)) * 42) * f;
+              pEnergy[i] = Math.min(1, pEnergy[i] + 0.55 * f);
+            }
+          }
+        }
+      }
+    }, { passive: true });
+    window.addEventListener("pointerup", () => { pointer.down = false; }, { passive: true });
+    window.addEventListener("pointercancel", () => { pointer.down = false; }, { passive: true });
+  }
+
+  const canvas = document.getElementById("sceneCanvas");
+  const ctx = canvas.getContext("2d", { alpha: true });
+
+  function resizeCanvas() {
+    const nw = window.innerWidth || document.documentElement.clientWidth || 360;
+    const nh = window.innerHeight || document.documentElement.clientHeight || 640;
+    if (nw < 40 || nh < 40) return;
+    state.width = nw; state.height = nh;
+    state.dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2);
+    canvas.width = Math.round(state.width * state.dpr);
+    canvas.height = Math.round(state.height * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    computeSceneLayout();
+    sampleTextTargets();
+    for (let i = 0; i < state.seedCount; i++) {
+      if (pState[i] === 0) { const pos = getAttachedSeedWorldPos(i, state.time); pX[i] = pos.x; pY[i] = pos.y; }
+    }
+  }
+
+  function stepPhysics(dt) {
+    state.time += dt;
+    const t = state.time, N = state.seedCount;
+    let inputBreath = state.journeyStep >= 3 ? sampleMicrophoneBreath() : 0;
+    if (state.manualHoldBlow) inputBreath = Math.max(inputBreath, 0.92);
+    if (autoBlowBurst > 0) {
+      inputBreath = Math.max(inputBreath, Math.min(1.1, autoBlowBurst * 1.15));
+      autoBlowBurst = Math.max(0, autoBlowBurst - dt * 0.62);
+    }
+    if (inputBreath > 0.05) applyBreathInput(inputBreath, dt);
+    else state.windEnergy *= Math.pow(0.18, dt);
+
+    updateWindAudio(state.windEnergy);
+
+    const idleBreeze = Math.sin(t * 1.15) * 0.035 + Math.sin(t * 2.4) * 0.014;
+    const targetBend = idleBreeze + Math.min(0.46, state.windEnergy * 0.34);
+    state.stemVel += ((targetBend - state.stemAngle) * 16.0 - state.stemVel * 5.2) * dt;
+    state.stemAngle += state.stemVel * dt;
+
+    let attachedCount = 0, settledCount = 0;
+    for (let i = 0; i < N; i++) {
+      const st = pState[i];
+      if (pEnergy[i] > 0) pEnergy[i] = Math.max(0, pEnergy[i] - dt * 1.35);
+      if (st === 0) {
+        attachedCount++;
+        const pos = getAttachedSeedWorldPos(i, t);
+        pX[i] = pos.x; pY[i] = pos.y;
+      } else if (st === 1) {
+        pFlightTime[i] += dt;
+        const ft = pFlightTime[i], dx = tX[i] - pX[i], dy = tY[i] - pY[i], dist = Math.hypot(dx, dy);
+        const pull = Math.min(11.5, 0.75 + ft * ft * 2.65);
+        const swirlAmp = Math.max(0, 1 - ft * 0.42) * 135;
+        pVx[i] += (dx * pull + Math.cos(t * 2.8 + pPhase[i] + pY[i] * 0.012) * swirlAmp * 0.55) * dt;
+        pVy[i] += (dy * pull + Math.sin(t * 3.3 + pPhase[i] + pX[i] * 0.012) * swirlAmp) * dt;
+        const damp = Math.pow(0.055, dt);
+        pVx[i] *= damp; pVy[i] *= damp;
+        pX[i] += pVx[i] * dt; pY[i] += pVy[i] * dt;
+        if (ft > 0.55 && dist < 4.5 && Math.hypot(pVx[i], pVy[i]) < 38) {
+          pState[i] = 2; pEnergy[i] = 0.85;
+          if (i % 55 === 0) playSparkChime(0.8);
+        }
+      } else if (st === 2) {
+        settledCount++;
+        const drift = tRole[i] === 2 ? 7.5 : 0.45;
+        const gx = tX[i] + Math.cos(t * 1.4 + pPhase[i]) * drift, gy = tY[i] + Math.sin(t * 1.7 + pPhase[i]) * drift;
+        pVx[i] += (gx - pX[i]) * 26.0 * dt; pVy[i] += (gy - pY[i]) * 26.0 * dt;
+        const damp = Math.pow(0.012, dt);
+        pVx[i] *= damp; pVy[i] *= damp;
+        pX[i] += pVx[i] * dt; pY[i] += pVy[i] * dt;
+      } else if (st === 3) {
+        pFlightTime[i] += dt;
+        const ft = pFlightTime[i], goal = getAttachedSeedWorldPos(i, t);
+        const dx = goal.x - pX[i], dy = goal.y - pY[i], pull = Math.min(14.0, 1.8 + ft * ft * 4.2);
+        pVx[i] += dx * pull * dt;
+        pVy[i] += (dy * pull - Math.sin(Math.min(Math.PI, ft * 1.6)) * 65) * dt;
+        const damp = Math.pow(0.035, dt);
+        pVx[i] *= damp; pVy[i] *= damp;
+        pX[i] += pVx[i] * dt; pY[i] += pVy[i] * dt;
+        if (ft > 0.35 && Math.hypot(dx, dy) < 5.0) { pState[i] = 0; pX[i] = goal.x; pY[i] = goal.y; pVx[i] = 0; pVy[i] = 0; pEnergy[i] = 0.6; }
+      }
+    }
+
+    const minAttached = (state.eternalEnabled && hasStemScene()) ? 2 : 0;
+    const flyableCount = Math.max(1, N - minAttached);
+
+    if (state.phase === "blowing") {
+      if (attachedCount > minAttached && attachedCount < N * 0.32 && state.windEnergy < 0.08) applyBreathInput(0.26, dt);
+      if (settledCount >= flyableCount * 0.90) { state.phase = "settled"; state.settledTimer = 0; updateUiForPhase(); }
+    } else if (state.phase === "settled" && state.autoReturn) {
+      state.settledTimer += dt;
+      if (state.settledTimer > 8.5) startReturnToFlower();
+    } else if (state.phase === "returning" && attachedCount >= N * 0.97) {
+      for (let i = 0; i < N; i++) pState[i] = 0;
+      state.phase = "idle"; state.blowingActive = false; state.blowProgress = -1.35; updateUiForPhase();
+    }
+    syncCodeTerminal(1 - Math.max(0, attachedCount - minAttached) / flyableCount);
+  }
+
+  function renderScene() {
+    const W = state.width, H = state.height, t = state.time;
+    const theme = THEMES[state.themeKey] || THEMES.rose, N = state.seedCount;
+    const hasFlowerStem = hasStemScene();
+
+    ctx.clearRect(0, 0, W, H);
+
+    if (state.scene !== "chat") {
+      ctx.globalCompositeOperation = "source-over";
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.4 + starPhase[i]));
+        ctx.fillStyle = `rgba(255,236,246,${tw.toFixed(2)})`;
+        ctx.fillRect(starX[i] * W, starY[i] * H, starSize[i], starSize[i]);
+      }
+      if (state.scene === "dandelion") drawCodeGrass(0, theme);
+    }
+
+    const portrait = H > W * 1.05;
+    const stemOpacity = (portrait && (state.phase === "settled" || state.phase === "blowing")) ? (state.scene === "chat" ? 0.55 : 0.68) : 1.0;
+
+    if (hasFlowerStem) {
+      drawCodeStemAndReceptacle(theme, stemOpacity);
+      const head = getCurrentHeadCenter();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = theme.filamentRgba; ctx.lineWidth = 0.75; ctx.beginPath();
+      const filStep = isMobile ? 2 : 1;
+      const startFil = state.eternalEnabled ? 2 : 0;
+      for (let i = startFil; i < N; i += filStep) {
+        if (pState[i] === 0) {
+          const dx = pX[i] - head.x, dy = pY[i] - head.y;
+          ctx.moveTo(head.x + dx * 0.22, head.y + dy * 0.22); ctx.lineTo(pX[i], pY[i]);
+        }
+      }
+      ctx.stroke();
+
+      if (state.eternalEnabled) {
+        ctx.strokeStyle = "rgba(255, 214, 235, 0.36)"; ctx.lineWidth = 0.95; ctx.beginPath();
+        for (let e = 0; e < 2 && e < N; e++) {
+          if (pState[e] === 0) {
+            const dx = pX[e] - head.x, dy = pY[e] - head.y;
+            ctx.moveTo(head.x + dx * 0.18, head.y + dy * 0.18); ctx.lineTo(pX[e], pY[e]);
+          }
+        }
+        ctx.stroke();
+      }
+    } else if (state.scene === "stardust") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = theme.filamentRgba; ctx.lineWidth = 0.65; ctx.beginPath();
+      for (let i = 0; i < N - 7; i += 7) {
+        if (pState[i] === 0 && pState[i + 3] === 0 && Math.hypot(pX[i] - pX[i + 3], pY[i] - pY[i + 3]) < 56) {
+          ctx.moveTo(pX[i], pY[i]); ctx.lineTo(pX[i + 3], pY[i + 3]);
+        }
+      }
+      ctx.stroke();
+    }
+
+    ctx.globalCompositeOperation = "lighter";
+    const baseSeedDraw = Math.max(15, Math.min(24, state.sphereRadius * (hasFlowerStem ? 0.27 : 0.19)));
+    for (let i = 0; i < N; i++) {
+      const st = pState[i], isOuterPollen = (st === 2 && tRole[i] === 2);
+      if (st === 0 || st === 1 || st === 3 || isOuterPollen) {
+        const colIdx = (st === 0 && state.scene === "lanterns") ? ((i % 3 === 0) ? 5 : pTextColor[i]) : (st === 0 ? pSphereColor[i] : pTextColor[i]);
+        const sx = pChar[i] * CELL_PX, sy = colIdx * CELL_PX;
+        let drawSize = baseSeedDraw, alpha = 0.86;
+        if (st === 0) {
+          if (state.scene === "lanterns") {
+            drawSize = baseSeedDraw * (0.85 + (i % 5) * 0.14); alpha = 0.55 + 0.35 * Math.sin(t * 2.0 + pPhase[i]);
+          } else if (isEternalStemSeed(i)) {
+            drawSize = baseSeedDraw * 1.18 * (i === 1 ? (1 + 0.06 * Math.sin(t * 3.2)) : 1.0);
+            alpha = 0.97;
+          } else {
+            drawSize = baseSeedDraw * (0.78 + (sNz[i] + 1) * 0.22) * (sRad[i] < 0.78 ? 0.82 : 1.0);
+            alpha = (0.48 + (sNz[i] + 1) * 0.25) * stemOpacity;
+          }
+        } else if (st === 1 || st === 3) {
+          drawSize = baseSeedDraw * (0.95 + pEnergy[i] * 0.35); alpha = 0.82 + pEnergy[i] * 0.18;
+        } else {
+          drawSize = CELL_PX * tScale[i] * 1.32; alpha = 0.52 + 0.32 * Math.sin(t * 2.7 + pPhase[i]);
+        }
+        ctx.globalAlpha = Math.max(0.05, Math.min(1, alpha));
+        const half = drawSize * 0.5;
+        ctx.drawImage(atlasCanvas, sx, sy, CELL_PX, CELL_PX, pX[i] - half, pY[i] - half, drawSize, drawSize);
+      }
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+    const numStops = theme.stops.length;
+    for (let i = 0; i < N; i++) {
+      if (pState[i] === 2 && tRole[i] !== 2) {
+        const sx = pChar[i] * CELL_PX, sy = (numStops + pTextColor[i]) * CELL_PX;
+        const drawSize = CELL_PX * tScale[i] * (1 + pEnergy[i] * 0.22), half = drawSize * 0.5;
+        ctx.globalAlpha = Math.min(1, (tRole[i] === 0 ? 0.96 : 0.84) + pEnergy[i] * 0.15);
+        ctx.drawImage(atlasCanvas, sx, sy, CELL_PX, CELL_PX, pX[i] - half, pY[i] - half, drawSize, drawSize);
+      }
+    }
+
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < N; i += 11) {
+      if (pState[i] === 2 && tRole[i] === 0) {
+        const tw = Math.sin(t * 3.1 + pPhase[i]);
+        if (tw > 0.35) {
+          const drawSize = CELL_PX * tScale[i] * 1.15, half = drawSize * 0.5;
+          ctx.globalAlpha = (tw - 0.35) * 0.42;
+          ctx.drawImage(atlasCanvas, pChar[i] * CELL_PX, pTextColor[i] * CELL_PX, CELL_PX, CELL_PX, pX[i] - half, pY[i] - half, drawSize, drawSize);
+        }
+      }
+    }
+
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    if (state.scene === "dandelion") drawCodeGrass(1, theme);
+  }
+
+  function drawCodeStemAndReceptacle(theme, opacity) {
+    const head = getCurrentHeadCenter(), bx = state.stemBaseX, by = state.stemBaseY, hx = head.x, hy = head.y;
+    const ctrlX = bx + (hx - bx) * 0.34 - Math.sin(state.stemAngle) * 26, ctrlY = by - (by - hy) * 0.54;
+    const [sr, sg, sb] = theme.stemRgb;
+    ctx.save();
+    ctx.strokeStyle = `rgba(${sr},${sg},${sb},${(0.22 * opacity).toFixed(3)})`;
+    ctx.lineWidth = 3.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(ctrlX, ctrlY, hx, hy); ctx.stroke();
+
+    const steps = Math.max(14, Math.min(44, Math.floor(Math.hypot(hx - bx, hy - by) / 8.5)));
+    ctx.font = `600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let s = 1; s < steps; s++) {
+      const u = s / steps, inv = 1 - u;
+      const px = inv * inv * bx + 2 * inv * u * ctrlX + u * u * hx;
+      const py = inv * inv * by + 2 * inv * u * ctrlY + u * u * hy;
+      ctx.fillStyle = `rgba(${sr},${sg},${sb},${((0.35 + u * 0.42) * opacity).toFixed(3)})`;
+      ctx.fillText(STEM_CHARS[s % STEM_CHARS.length], px - 2.1, py);
+      ctx.fillText(STEM_CHARS[(s + 4) % STEM_CHARS.length], px + 2.1, py + 1.5);
+    }
+
+    const coreRad = Math.max(9, state.sphereRadius * 0.19), coreSpriteY = 5 * CELL_PX;
+    for (let c = 0; c < CORE_COUNT; c++) {
+      const cx = hx + coreDx[c] * coreRad, cy = hy + coreDy[c] * coreRad;
+      ctx.globalAlpha = 0.72 * opacity;
+      ctx.drawImage(atlasCanvas, (coreCharIdx[c] % (CODE_CHARS.length - 2)) * CELL_PX, coreSpriteY, CELL_PX, CELL_PX, cx - 5.75, cy - 5.75, 11.5, 11.5);
+    }
+    ctx.restore();
+  }
+
+  function drawCodeGrass(targetLayer, theme) {
+    const W = state.width, H = state.height, t = state.time;
+    const [gr, gg, gb] = theme.grassRgb;
+    ctx.save();
+    ctx.font = targetLayer === 1 ? `600 10.5px ui-monospace, monospace` : `500 9px ui-monospace, monospace`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = `rgba(${gr},${gg},${gb},${targetLayer === 1 ? 0.44 : 0.23})`;
+    for (let b = 0; b < GRASS_COUNT; b++) {
+      if (grassLayer[b] !== targetLayer) continue;
+      const gx = grassXRatio[b] * W, gh = grassHeight[b] * (targetLayer === 1 ? 1.12 : 0.85);
+      const sway = Math.sin(t * 1.65 + grassPhase[b] + gx * 0.006) * (6 + state.windEnergy * 24) + state.windEnergy * 18;
+      for (let k = 0; k < 6; k++) {
+        const u = (k + 1) / 6;
+        ctx.fillText(GRASS_CHARS[(b + k) % GRASS_CHARS.length], gx + (grassLean[b] * gh + sway) * u * u, H - u * gh);
+      }
+    }
+    ctx.restore();
+  }
+
+  /* =========================================================================
+   * 11. SMART SHORT LINK GENERATOR (ONLY SERIALIZES CHANGED FIELDS!) & STUDIO
+   * ========================================================================= */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3300);
+  }
+
+  function buildPersonalizedGiftLink() {
+    const payload = { v: 2 };
+    for (const [shortK, fullK] of COMPACT_KEYS) {
+      let val = state[fullK];
+      if (typeof val === "string") val = val.trim();
+      if (typeof val === "number") val = Number(val.toFixed(2));
+      const defVal = typeof DEFAULTS[fullK] === "string" ? DEFAULTS[fullK].trim() : DEFAULTS[fullK];
+      if (val !== defVal) {
+        payload[shortK] = val;
+      }
+    }
+    const encoded = encodeUtf8Base64Url(payload);
+    try {
+      const href = window.location.href || "";
+      if (href.startsWith("about:") || href.includes("googleusercontent.com")) {
+        const ref = (document.referrer && document.referrer.startsWith("https://")) ? document.referrer.split("#")[0] : "";
+        if (ref) return `${ref}#g=${encoded}`;
+      }
+      const base = href.split("#")[0].split("?")[0];
+      return `${base}#g=${encoded}`;
+    } catch (_) {
+      return `#g=${encoded}`;
+    }
+  }
+
+  function openShareModal() {
+    const link = buildPersonalizedGiftLink();
+    document.getElementById("generatedUrlBox").textContent = link;
+    const waText = encodeURIComponent(`Senin için küçük bir sürpriz hazırladım ✨ Linke tıklayıp sesi aç ve ekrana hafifçe üfle 🌬️🌸\n\n${link}`);
+    document.getElementById("whatsappShareLink").href = `https://wa.me/?text=${waText}`;
+    document.getElementById("shareModalBackdrop").classList.add("open");
+  }
+
+  async function copyLinkToClipboard() {
+    const link = buildPersonalizedGiftLink();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(link);
+        showToast("🎁 Kişiye özel sürpriz linki kopyalandı!");
+        return;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = link; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      showToast("🎁 Kişiye özel sürpriz linki kopyalandı!");
+    } catch (_) {
+      showToast("Kutudaki linki basılı tutup kopyalayabilirsin.");
+    }
+  }
+
+  function downloadPostcardPng() {
+    try {
+      const theme = THEMES[state.themeKey] || THEMES.rose;
+      const out = document.createElement("canvas");
+      out.width = canvas.width; out.height = canvas.height;
+      const octx = out.getContext("2d");
+      const grad = octx.createLinearGradient(0, 0, 0, out.height);
+      grad.addColorStop(0, theme.bgMid); grad.addColorStop(0.75, theme.bgDeep); grad.addColorStop(1, "#040207");
+      octx.fillStyle = grad; octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, 0);
+      const a = document.createElement("a");
+      a.href = out.toDataURL("image/png"); a.download = "surpriz-kartpostal.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast("📸 Kartpostal indirildi!");
+    } catch (_) { showToast("Görsel dışa aktarılamadı."); }
+  }
+
+  function setSceneVariant(newScene) {
+    if (!SCENES[newScene]) return;
+    state.scene = newScene;
+    document.getElementById("chatLayer").classList.toggle("active", newScene === "chat");
+    document.querySelectorAll("#sceneGrid .choice-card").forEach(c => c.classList.toggle("active", c.getAttribute("data-scene") === newScene));
+    requestAnimationFrame(() => {
+      computeSceneLayout();
+      if (state.eternalEnabled) configureEternalSeeds();
+      sampleTextTargets();
+    });
+  }
+
+  function bindUiControls() {
+    // Journey & Preview Controls
+    document.getElementById("journeyNextBtn").addEventListener("click", advanceJourneyStep);
+    document.getElementById("exitPreviewBtn").addEventListener("click", exitPreviewMode);
+    document.getElementById("previewJourneyBtn").addEventListener("click", () => startGuidedJourney(true));
+    document.getElementById("testAsRecipientBtn").addEventListener("click", () => {
+      document.getElementById("settingsDrawer").classList.remove("open");
+      document.getElementById("settingsBackdrop").classList.remove("open");
+      startGuidedJourney(true);
+    });
+
+    // Letter & Share Modals
+    document.getElementById("openLetterBtn").addEventListener("click", openLetterModal);
+    document.getElementById("letterCloseBtn").addEventListener("click", () => document.getElementById("letterBackdrop").classList.remove("open"));
+    document.getElementById("letterBackdrop").addEventListener("click", e => {
+      if (e.target.id === "letterBackdrop") document.getElementById("letterBackdrop").classList.remove("open");
+    });
+
+    document.getElementById("shareGiftBtn").addEventListener("click", openShareModal);
+    document.getElementById("copyGiftLinkBtn").addEventListener("click", openShareModal);
+    document.getElementById("shareModalCloseBtn").addEventListener("click", () => document.getElementById("shareModalBackdrop").classList.remove("open"));
+    document.getElementById("shareModalBackdrop").addEventListener("click", e => {
+      if (e.target.id === "shareModalBackdrop") document.getElementById("shareModalBackdrop").classList.remove("open");
+    });
+    document.getElementById("modalCopyBtn").addEventListener("click", copyLinkToClipboard);
+    document.getElementById("modalPreviewBtn").addEventListener("click", () => {
+      document.getElementById("shareModalBackdrop").classList.remove("open");
+      document.getElementById("settingsDrawer").classList.remove("open");
+      document.getElementById("settingsBackdrop").classList.remove("open");
+      startGuidedJourney(true);
+    });
+
+    // Generic Preset Chip Groups (`data-fill-target`)
+    document.querySelectorAll(".preset-chips[data-fill-target]").forEach(group => {
+      const targetId = group.getAttribute("data-fill-target");
+      const inputEl = document.getElementById(targetId);
+      if (!inputEl) return;
+      group.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const val = chip.getAttribute("data-val") ?? "";
+          inputEl.value = val;
+          inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+          group.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+        });
+      });
+    });
+
+    // Bind Every Customizable Text Input
+    const bindField = (id, stateKey, onUpdate) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = state[stateKey];
+      el.addEventListener("input", () => {
+        state[stateKey] = el.value;
+        if (onUpdate) onUpdate(el.value);
+      });
+    };
+
+    bindField("msgInput", "message", () => sampleTextTargets());
+    bindField("subInput", "subtitle", val => {
+      const ded = document.getElementById("dedicationOverlay");
+      if (ded) { ded.textContent = val; ded.classList.toggle("visible", state.phase === "settled" && !!val.trim()); }
+    });
+    bindField("blowBtnTextInput", "blowBtnText", () => updateUiForPhase());
+    bindField("recipientInput", "recipient", val => {
+      document.getElementById("chatContactName").textContent = val.trim() ? `${val.trim()} ❤️` : "Sevdiklerin ❤️";
+      renderJourneyStep();
+    });
+    bindField("badgeInput", "badgeText", () => renderJourneyStep());
+    bindField("step1TitleInput", "step1Title", () => renderJourneyStep());
+    bindField("step1Input", "step1Text", () => renderJourneyStep());
+    bindField("step2Input", "step2Text", () => renderJourneyStep());
+    bindField("step3Input", "step3Text", () => renderJourneyStep());
+    bindField("letterBtnLabelInput", "letterBtnLabel", () => updateUiForPhase());
+    bindField("letterBodyInput", "letterBody", () => updateUiForPhase());
+    bindField("letterSignInput", "letterSign");
+
+    // Eternal Pair Controls ('a' & '♥' or custom initials!)
+    const etToggle = document.getElementById("eternalEnableToggle");
+    etToggle.checked = state.eternalEnabled;
+    etToggle.addEventListener("change", () => {
+      state.eternalEnabled = etToggle.checked;
+      initSeeds(state.phase === "idle");
+      sampleTextTargets();
+    });
+
+    const c1In = document.getElementById("eternalChar1Input");
+    const c2In = document.getElementById("eternalChar2Input");
+    const sideSel = document.getElementById("eternalSideSelect");
+    c1In.value = state.eternalChar1;
+    c2In.value = state.eternalChar2;
+    sideSel.value = state.eternalSide;
+
+    const refreshEternal = () => {
+      state.eternalChar1 = (Array.from(c1In.value.trim() || "a")[0]) || "a";
+      state.eternalChar2 = (Array.from(c2In.value.trim() || "♥")[0]) || "♥";
+      state.eternalSide = sideSel.value;
+      buildGlyphAtlas();
+      configureEternalSeeds();
+    };
+    c1In.addEventListener("input", refreshEternal);
+    c2In.addEventListener("input", refreshEternal);
+    sideSel.addEventListener("change", refreshEternal);
+
+    document.querySelectorAll("#eternalPairPresets .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        c1In.value = chip.getAttribute("data-c1");
+        c2In.value = chip.getAttribute("data-c2");
+        document.querySelectorAll("#eternalPairPresets .chip").forEach(c => c.classList.toggle("active", c === chip));
+        refreshEternal();
+      });
+    });
+
+    const jToggle = document.getElementById("journeyEnableToggle");
+    jToggle.checked = state.journeyEnabled;
+    jToggle.addEventListener("change", () => { state.journeyEnabled = jToggle.checked; });
+
+    // Spotify & YouTube Song Input & Floating Dock Controls
+    const spUrlIn = document.getElementById("spotifyUrlInput");
+    const ytUrlIn = document.getElementById("ytUrlInput");
+    const ytStartIn = document.getElementById("ytStartInput");
+
+    if (state.spotifyRef) {
+      spUrlIn.value = `https://open.spotify.com/${state.spotifyRef}`;
+      document.getElementById("spotifyTrackOpt").style.display = "flex";
+      if (state.customSongTitle) {
+        document.getElementById("spotifyTrackOpt").textContent = `🟢 ${state.customSongTitle.slice(0, 24)}`;
+        document.getElementById("spotifyDockStatus").textContent = `🟢 ${state.customSongTitle.slice(0, 22)}`;
+        TRACK_META.spotify.short = state.customSongTitle.split("—").pop().trim().slice(0, 11) || "Spotify";
+      }
+    }
+    if (state.ytVideoId) {
+      ytUrlIn.value = `https://youtu.be/${state.ytVideoId}`;
+      ytStartIn.value = state.ytStartSec || 0;
+      document.getElementById("ytTrackOpt").style.display = "flex";
+    }
+
+    const applySpotifyLink = () => {
+      const raw = spUrlIn.value.trim();
+      if (!raw) return;
+      // Smart cross-routing if user pasted a YouTube link into the Spotify input
+      if (raw.includes("youtube.com") || raw.includes("youtu.be")) {
+        ytUrlIn.value = raw;
+        spUrlIn.value = "";
+        applyYouTubeLink();
+        return;
+      }
+      const spInfo = extractSpotifyInfo(raw);
+      if (spInfo && spInfo.shortLink) {
+        updateSpotifyStatus("warn", "⚠️ Kısa 'spotify.link' adresi yerine linki tarayıcıda açıp 'open.spotify.com/...' adresini yapıştır veya aşağıdaki kutudan şarkı adını ara.");
+        showToast("Lütfen open.spotify.com ile başlayan Spotify linkini yapıştırın.");
+        return;
+      }
+      if (!spInfo) {
+        updateSpotifyStatus("warn", "⚠️ Geçerli bir Spotify şarkı/liste linki bulunamadı. Örn: https://open.spotify.com/intl-tr/track/...");
+        showToast("Lütfen geçerli bir Spotify linki yapıştırın.");
+        return;
+      }
+      state.spotifyRef = `${spInfo.type}/${spInfo.id}`;
+      state.customAudioUrl = "";
+      state.customSongTitle = "";
+      spotifyMountedRef = "";
+      document.getElementById("spotifyDock").classList.remove("tucked");
+      document.getElementById("spotifyToggleDockBtn").textContent = "Kenara Al";
+      setMusicTrack("spotify");
+      resolveSpotifyBackgroundAudio(state.spotifyRef);
+    };
+
+    const applyYouTubeLink = () => {
+      const rawYt = ytUrlIn.value.trim();
+      // Smart cross-routing if user pasted a Spotify link into the YouTube input
+      if (rawYt.includes("spotify.com") || rawYt.startsWith("spotify:")) {
+        spUrlIn.value = rawYt;
+        ytUrlIn.value = "";
+        applySpotifyLink();
+        return;
+      }
+      const id = extractYouTubeId(rawYt);
+      let startSec = Math.max(0, parseInt(ytStartIn.value || "0", 10) || 0);
+      if (startSec === 0) {
+        const urlSec = extractYouTubeStartSec(rawYt);
+        if (urlSec > 0) { startSec = urlSec; ytStartIn.value = String(urlSec); }
+      }
+      if (!id) {
+        updateYtStatus("warn", "⚠️ Geçerli bir YouTube video linki bulunamadı. Örn: https://youtu.be/...");
+        showToast("Lütfen geçerli bir YouTube şarkı linki yapıştırın.");
+        return;
+      }
+      state.ytVideoId = id;
+      state.ytStartSec = startSec;
+      rescuingVideoId = "";
+      ytMountedVideoId = ""; // force fresh synchronous mount with autoplay=1
+      document.getElementById("ytDock").classList.remove("tucked");
+      setMusicTrack("youtube");
+    };
+
+    document.getElementById("applySpotifyBtn").addEventListener("click", applySpotifyLink);
+    spUrlIn.addEventListener("change", applySpotifyLink);
+    document.getElementById("spotifyToggleDockBtn").addEventListener("click", () => {
+      const dock = document.getElementById("spotifyDock");
+      const tucked = dock.classList.toggle("tucked");
+      document.getElementById("spotifyToggleDockBtn").textContent = tucked ? "Göster" : "Kenara Al";
+    });
+
+    // Built-in Catalog Song Search Bar & Quick Artist Chips
+    const songSearchIn = document.getElementById("songSearchInput");
+    const runCatalogSearch = async () => {
+      const q = songSearchIn.value.trim();
+      if (!q) return;
+      const listEl = document.getElementById("songResultsList");
+      listEl.innerHTML = `<div class="field-hint" style="padding:4px 2px;">🔍 "${q}" aranıyor...</div>`;
+      try {
+        const res = await searchSongsCatalog(q);
+        renderSongSearchResults(res);
+      } catch (_) {
+        listEl.innerHTML = `<div class="field-hint" style="padding:4px 2px;">Arama bağlantısı kurulamadı.</div>`;
+      }
+    };
+    document.getElementById("songSearchBtn").addEventListener("click", runCatalogSearch);
+    songSearchIn.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); runCatalogSearch(); }
+    });
+    document.querySelectorAll("#quickSongSearchChips .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        songSearchIn.value = chip.getAttribute("data-q") || "";
+        runCatalogSearch();
+      });
+    });
+
+    document.getElementById("applyYtBtn").addEventListener("click", applyYouTubeLink);
+    ytUrlIn.addEventListener("change", applyYouTubeLink);
+
+    document.getElementById("ytToggleVideoBtn").addEventListener("click", () => {
+      const dock = document.getElementById("ytDock");
+      const tucked = dock.classList.toggle("tucked");
+      document.getElementById("ytToggleVideoBtn").textContent = tucked ? "Göster" : "Kenara Al";
+    });
+    document.getElementById("ytPlayPauseBtn").addEventListener("click", () => {
+      if (!ytIframeEl) return;
+      if (ytIsPaused) {
+        sendYtCommand("unMute");
+        sendYtCommand("playVideo");
+        ytIsPaused = false;
+      } else {
+        sendYtCommand("pauseVideo");
+        ytIsPaused = true;
+      }
+    });
+
+    // Music Dropdown & Sliders
+    const musicBtn = document.getElementById("musicBtn"), musicDropdown = document.getElementById("musicDropdown");
+    musicBtn.addEventListener("click", e => { e.stopPropagation(); musicDropdown.classList.toggle("open"); });
+    window.addEventListener("pointerdown", e => {
+      if (!musicDropdown.contains(e.target) && !musicBtn.contains(e.target)) musicDropdown.classList.remove("open");
+    });
+    document.querySelectorAll("#musicDropdown .music-opt").forEach(opt => {
+      opt.addEventListener("click", () => { setMusicTrack(opt.getAttribute("data-track")); musicDropdown.classList.remove("open"); });
+    });
+    document.querySelectorAll("#trackGrid .choice-card").forEach(card => {
+      card.addEventListener("click", () => setMusicTrack(card.getAttribute("data-track")));
+    });
+
+    const volSlider = document.getElementById("volSlider");
+    volSlider.addEventListener("input", () => {
+      state.musicVolume = parseInt(volSlider.value, 10) / 100;
+      document.getElementById("volVal").textContent = `%${volSlider.value}`;
+      const ext = document.getElementById("externalAudio");
+      if (ext) ext.volume = state.musicVolume;
+      sendYtCommand("setVolume", [Math.round(state.musicVolume * 100)]);
+      if (masterMusicGain && audioCtx && !["off", "youtube", "spotify", "custom"].includes(state.track)) {
+        masterMusicGain.gain.setTargetAtTime(Math.max(0.0001, state.musicVolume * 0.55), audioCtx.currentTime, 0.08);
+      }
+    });
+
+    const customAudioInput = document.getElementById("customAudioInput");
+    customAudioInput.value = state.customAudioUrl;
+    customAudioInput.addEventListener("change", () => {
+      const url = customAudioInput.value.trim();
+      state.customAudioUrl = url;
+      const customOpt = document.getElementById("customTrackOpt");
+      if (url) { customOpt.style.display = "flex"; setMusicTrack("custom"); showToast("🎵 Özel MP3 bağlandı!"); }
+      else { customOpt.style.display = "none"; if (state.track === "custom") setMusicTrack("piano"); }
+    });
+
+    // Scene, Theme & Sliders
+    document.querySelectorAll("#sceneGrid .choice-card").forEach(card => {
+      card.addEventListener("click", () => setSceneVariant(card.getAttribute("data-scene")));
+    });
+
+    const themeCards = document.querySelectorAll("#themeGrid .choice-card");
+    themeCards.forEach(card => {
+      card.classList.toggle("active", card.getAttribute("data-theme") === state.themeKey);
+      card.addEventListener("click", () => {
+        const tk = card.getAttribute("data-theme");
+        if (THEMES[tk]) { state.themeKey = tk; themeCards.forEach(c => c.classList.toggle("active", c === card)); applyThemeCss(); }
+      });
+    });
+
+    const irrSlider = document.getElementById("irrSlider");
+    irrSlider.value = Math.round(state.irregularity * 100);
+    document.getElementById("irrVal").textContent = `%${irrSlider.value}`;
+    irrSlider.addEventListener("input", () => {
+      state.irregularity = parseInt(irrSlider.value, 10) / 100;
+      document.getElementById("irrVal").textContent = `%${irrSlider.value}`;
+      sampleTextTargets();
+    });
+
+    const scaleSlider = document.getElementById("scaleSlider");
+    scaleSlider.value = Math.round(state.textScale * 100);
+    document.getElementById("scaleVal").textContent = `%${scaleSlider.value}`;
+    scaleSlider.addEventListener("input", () => {
+      state.textScale = parseInt(scaleSlider.value, 10) / 100;
+      document.getElementById("scaleVal").textContent = `%${scaleSlider.value}`;
+      sampleTextTargets();
+    });
+
+    const seedSlider = document.getElementById("seedSlider");
+    seedSlider.value = state.seedCount;
+    document.getElementById("seedVal").textContent = `${state.seedCount}`;
+    seedSlider.addEventListener("input", () => { document.getElementById("seedVal").textContent = seedSlider.value; });
+    seedSlider.addEventListener("change", () => {
+      state.seedCount = parseInt(seedSlider.value, 10);
+      initSeeds(state.phase === "idle"); sampleTextTargets();
+      if (state.phase === "settled") for (let i = 0; i < state.seedCount; i++) pState[i] = isEternalStemSeed(i) ? 0 : 2;
+    });
+
+    const sensSlider = document.getElementById("sensSlider");
+    sensSlider.addEventListener("input", () => {
+      state.micSensitivity = parseInt(sensSlider.value, 10) / 100;
+      document.getElementById("sensVal").textContent = `%${sensSlider.value}`;
+    });
+
+    const autoReturnToggle = document.getElementById("autoReturnToggle");
+    autoReturnToggle.addEventListener("change", () => { state.autoReturn = autoReturnToggle.checked; state.settledTimer = 0; });
+
+    // Code Terminal, Mic, Blow Button & Drawer Open/Close
+    const codePanel = document.getElementById("codePanel"), codeToggleBtn = document.getElementById("codeToggleBtn");
+    function syncCodeVis() { codePanel.classList.toggle("hidden", !state.codeVisible); codeToggleBtn.classList.toggle("active", state.codeVisible); }
+    syncCodeVis();
+    codeToggleBtn.addEventListener("click", () => { state.codeVisible = !state.codeVisible; syncCodeVis(); });
+    document.getElementById("codeCloseBtn").addEventListener("click", () => { state.codeVisible = false; syncCodeVis(); });
+
+    document.getElementById("micBtn").addEventListener("click", toggleMicrophone);
+    document.getElementById("downloadPngBtn").addEventListener("click", downloadPostcardPng);
+
+    const blowBtn = document.getElementById("blowBtn");
+    let holdStart = 0;
+    blowBtn.addEventListener("pointerdown", e => {
+      e.preventDefault(); ensureAudioContext();
+      if (!musicPlaying && state.track !== "off") startBackgroundMusic();
+      if (state.phase === "settled") { startReturnToFlower(); return; }
+      holdStart = performance.now(); state.manualHoldBlow = true; blowBtn.classList.add("pressing");
+    });
+    const releaseBlow = () => {
+      if (!state.manualHoldBlow) return;
+      state.manualHoldBlow = false; blowBtn.classList.remove("pressing");
+      if (performance.now() - holdStart < 320 && state.phase !== "settled") triggerFullBlowGust();
+    };
+    window.addEventListener("pointerup", releaseBlow);
+    window.addEventListener("pointercancel", releaseBlow);
+    window.addEventListener("keydown", e => {
+      if (e.code === "Space" && document.activeElement.tagName !== "TEXTAREA" && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        if (state.journeyStep < 3) advanceJourneyStep(); else triggerFullBlowGust();
+      }
+    });
+
+    const drawer = document.getElementById("settingsDrawer"), backdrop = document.getElementById("settingsBackdrop");
+    const closeSettings = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); sampleTextTargets(); };
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      document.body.classList.remove("previewing-surprise");
+      drawer.classList.add("open"); backdrop.classList.add("open"); sampleTextTargets();
+    });
+    document.getElementById("settingsCloseBtn").addEventListener("click", closeSettings);
+    backdrop.addEventListener("click", closeSettings);
+
+    if (state.customAudioUrl) {
+      const customOpt = document.getElementById("customTrackOpt");
+      customOpt.style.display = "flex";
+      if (state.customSongTitle) {
+        customOpt.textContent = `🎵 ${state.customSongTitle.slice(0, 24)}`;
+        TRACK_META.custom.short = state.customSongTitle.split("—").pop().trim().slice(0, 11) || "Şarkı";
+      }
+    }
+
+    document.querySelectorAll(".drawer-tabs .d-tab").forEach(tabBtn => {
+      tabBtn.addEventListener("click", () => {
+        const targetId = tabBtn.getAttribute("data-tab");
+        document.querySelectorAll(".drawer-tabs .d-tab").forEach(b => b.classList.toggle("active", b === tabBtn));
+        document.querySelectorAll(".drawer-content .tab-pane").forEach(p => p.classList.toggle("active", p.id === targetId));
+      });
+    });
+
+    // Sync highlighted presets/music cards with restored draft values
+    document.querySelectorAll(".preset-chips[data-fill-target]").forEach(group => {
+      const el = document.getElementById(group.getAttribute("data-fill-target"));
+      if (el) group.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-val") === el.value));
+    });
+    document.querySelectorAll("#eternalPairPresets .chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-c1") === state.eternalChar1 && c.getAttribute("data-c2") === state.eternalChar2));
+    document.querySelectorAll("#musicDropdown .music-opt, #trackGrid .choice-card").forEach(b => b.classList.toggle("active", b.getAttribute("data-track") === state.track));
+    document.querySelectorAll("#sceneGrid .choice-card").forEach(c => c.classList.toggle("active", c.getAttribute("data-scene") === state.scene));
+    if (state.customAudioUrl && state.track === "custom") {
+      const ext = document.getElementById("externalAudio");
+      if (ext) ext.src = state.customAudioUrl;
+    }
+    bindDraftAutosave();
+
+    setSceneVariant(state.scene);
+    const meta = TRACK_META[state.track] || TRACK_META.piano;
+    document.getElementById("musicIcon").textContent = meta.icon;
+    document.getElementById("musicShortLabel").textContent = meta.short;
+    if (state.track === "youtube" && state.ytVideoId) {
+      document.getElementById("ytTrackOpt").style.display = "flex";
+      if (!state.recipientMode) mountAndPlayYouTube(state.ytVideoId, false);
+    }
+    if (state.track === "spotify" && state.spotifyRef) {
+      document.getElementById("spotifyTrackOpt").style.display = "flex";
+      if (!state.recipientMode) mountAndPlaySpotify(state.spotifyRef);
+    }
+    updateUiForPhase();
+
+    /* CRITICAL SEPARATION OF ROLES:
+     * - If opened via shared link (#g=...), recipient starts in pure Guided Surprise Envelope!
+     * - If opened directly by creator (no #g=...), creator sees live flower + Studio Drawer open & ready to customize!
+     */
+    if (state.recipientMode) {
+      if (state.journeyEnabled) startGuidedJourney(false);
+      else state.journeyStep = 3;
+    } else {
+      state.journeyStep = 3;
+      drawer.classList.add("open");
+    }
+  }
+
+  applyThemeCss();
+  initEnvironment();
+  computeSceneLayout();
+  initSeeds(true);
+  resizeCanvas();
+  setupPointerEvents(canvas);
+  bindUiControls();
+
+  setTimeout(resizeCanvas, 120);
+  setTimeout(resizeCanvas, 450);
+  try {
+    if (window.ResizeObserver) {
+      let roTimer = null;
+      new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(resizeCanvas, 40); }).observe(document.documentElement);
+    }
+  } catch (_) {}
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resizeCanvas, 60); }, { passive: true });
+  document.addEventListener("visibilitychange", () => { state.tabHidden = document.hidden; });
+
+  let lastFrameTime = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (state.tabHidden) { lastFrameTime = now; return; }
+    const dt = Math.min(0.045, Math.max(0.001, (now - lastFrameTime) / 1000));
+    lastFrameTime = now;
+    stepPhysics(dt);
+    renderScene();
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
