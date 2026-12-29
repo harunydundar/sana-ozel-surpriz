@@ -133,17 +133,19 @@
     z-index: 6;
     pointer-events: none;
     text-align: center;
-    font-size: clamp(13px, 2.2vw, 17px);
+    font-size: clamp(13px, 2.0vw, 16.5px);
     font-weight: 500;
-    letter-spacing: 0.10em;
-    color: var(--text-muted);
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    line-height: 1.48;
+    letter-spacing: 0.04em;
+    color: rgba(255, 236, 245, 0.88);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
     opacity: 0;
     transition: opacity 0.9s ease, transform 0.9s ease;
-    max-width: 88vw;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    width: max-content;
+    max-width: min(84vw, 540px);
+    padding: 0 10px;
+    white-space: normal;
+    word-break: break-word;
   }
 
   #dedicationOverlay.visible { opacity: 0.95; transform: translate(-50%, 0); }
@@ -1163,7 +1165,10 @@
         <div class="drawer-title">✨ Sürpriz Hazırlama Stüdyosu</div>
         <div class="drawer-subtitle">Her detayı özelleştir, hazır örneklerden seç ve linki paylaş</div>
       </div>
-      <button class="drawer-close" id="settingsCloseBtn" type="button">✕</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="yt-mini-btn" id="resetStudioBtn" type="button" title="Tüm Alanları Varsayılana Döndür">↺ Sıfırla</button>
+        <button class="drawer-close" id="settingsCloseBtn" type="button">✕</button>
+      </div>
     </div>
 
     <div class="drawer-tabs">
@@ -1179,30 +1184,34 @@
         <div class="studio-section">
           <div class="field-group">
             <div class="field-label"><span>1. Üfleyince Gökyüzüne Yazılacak Ana Yazı</span></div>
-            <textarea class="text-input" id="msgInput" rows="2" maxlength="48" placeholder="İYİ Kİ VARSIN">İYİ Kİ VARSIN</textarea>
-            <div class="example-label">Hazır örnekler (dokunarak seç):</div>
+            <p class="field-hint">Gökyüzünde harflerin en net ve estetik görünmesi için 2–4 kelimelik kısa, vurucu bir cümle seçebilirsin:</p>
+            <textarea class="text-input" id="msgInput" rows="2" maxlength="38" placeholder="İYİ Kİ VARSIN">İYİ Kİ VARSIN</textarea>
+            <div class="example-label">Önerilen gökyüzü mesajları (dokunarak seç):</div>
             <div class="preset-chips" data-fill-target="msgInput">
               <button class="chip active" type="button" data-val="İYİ Kİ VARSIN">İYİ Kİ VARSIN</button>
               <button class="chip" type="button" data-val="SENİ ÇOK SEVİYORUM">SENİ ÇOK SEVİYORUM</button>
-              <button class="chip" type="button" data-val="İYİ Kİ DOĞDUN">İYİ Kİ DOĞDUN</button>
-              <button class="chip" type="button" data-val="İYİ Kİ BENİMSİN">İYİ Kİ BENİMSİN</button>
               <button class="chip" type="button" data-val="İYİ Kİ HAYATIMDASIN">İYİ Kİ HAYATIMDASIN</button>
               <button class="chip" type="button" data-val="HER ŞEYİMSİN ♥">HER ŞEYİMSİN ♥</button>
-              <button class="chip" type="button" data-val="BENİMLE EVLENİR MİSİN">EVLENİR MİSİN 💍</button>
-              <button class="chip" type="button" data-val="YILDÖNÜMÜMÜZ KUTLU OLSUN">YILDÖNÜMÜMÜZ ✨</button>
+              <button class="chip" type="button" data-val="CANIMIN İÇİSİN">CANIMIN İÇİSİN</button>
+              <button class="chip" type="button" data-val="KALBİM HEP SENİN">KALBİM HEP SENİN</button>
+              <button class="chip" type="button" data-val="İYİ Kİ BENİMSİN">İYİ Kİ BENİMSİN</button>
+              <button class="chip" type="button" data-val="İYİ Kİ DOĞDUN">İYİ Kİ DOĞDUN</button>
+              <button class="chip" type="button" data-val="YIL DÖNÜMÜMÜZ KUTLU OLSUN">YIL DÖNÜMÜMÜZ KUTLU OLSUN</button>
+              <button class="chip" type="button" data-val="BENİMLE EVLENİR MİSİN?">BENİMLE EVLENİR MİSİN?</button>
             </div>
           </div>
 
           <div class="field-group">
             <div class="field-label"><span>2. Yazının Altındaki İthaf Satırı</span></div>
-            <input class="text-input" id="subInput" type="text" maxlength="64" placeholder="Boş bırakırsan gizlenir..." value="Senin için satır satır kodlandı ✨" />
-            <div class="example-label">Hazır örnekler:</div>
+            <input class="text-input" id="subInput" type="text" maxlength="120" placeholder="Boş bırakırsan gizlenir..." value="Senin için satır satır kodlandı ✨" />
+            <div class="example-label">Önerilen ithaf sözleri:</div>
             <div class="preset-chips" data-fill-target="subInput">
-              <button class="chip" type="button" data-val="Senin için satır satır kodlandı ✨">Satır satır kodlandı ✨</button>
-              <button class="chip" type="button" data-val="Kalbimdeki en güzel yer hep senin ♥">Kalbimdeki en güzel yer ♥</button>
-              <button class="chip" type="button" data-val="Varlığın hayatımın en güzel hediyesi 🌸">En güzel hediyem 🌸</button>
-              <button class="chip" type="button" data-val="Her nefesimde aklımdasın 🌙">Her nefesimde 🌙</button>
-              <button class="chip" type="button" data-val="">(Gizle / Boş)</button>
+              <button class="chip active" type="button" data-val="Senin için satır satır kodlandı ✨">Senin için satır satır kodlandı ✨</button>
+              <button class="chip" type="button" data-val="Kalbimdeki en güzel yer hep senin ♥">Kalbimdeki en güzel yer hep senin ♥</button>
+              <button class="chip" type="button" data-val="Varlığın hayatımın en güzel hediyesi 🌸">Varlığın hayatımın en güzel hediyesi 🌸</button>
+              <button class="chip" type="button" data-val="Gülüşün dünyamı güzelleştiriyor ✨">Gülüşün dünyamı güzelleştiriyor ✨</button>
+              <button class="chip" type="button" data-val="Seninle geçen her anım çok kıymetli 🌙">Seninle geçen her anım çok kıymetli 🌙</button>
+              <button class="chip" type="button" data-val="">(İthaf Satırını Gizle)</button>
             </div>
           </div>
         </div>
@@ -1270,13 +1279,14 @@
 
           <div class="field-group">
             <div class="field-label"><span>Alıcı İsmi veya Hitap (İsteğe Bağlı)</span></div>
-            <input class="text-input" id="recipientInput" type="text" maxlength="32" placeholder="Boş bırakılabilir veya isim yazılabilir..." value="" />
+            <p class="field-hint">İsim yazarsan paylaşım linkin de otomatik o isimle oluşur (örn: <code>.../aylin</code>). Boş bırakırsan mektupta hitap görünmez.</p>
+            <input class="text-input" id="recipientInput" type="text" maxlength="32" placeholder="Örn: Aylin (veya boş bırakabilirsin)" value="" />
             <div class="preset-chips" data-fill-target="recipientInput">
               <button class="chip" type="button" data-val="">(İsimsiz / Boş)</button>
               <button class="chip" type="button" data-val="Sevgilim">Sevgilim</button>
               <button class="chip" type="button" data-val="Güzelim">Güzelim</button>
-              <button class="chip" type="button" data-val="Birtanem">Birtanem</button>
-              <button class="chip" type="button" data-val="Prensesim">Prensesim</button>
+              <button class="chip" type="button" data-val="Canımın İçi">Canımın İçi</button>
+              <button class="chip" type="button" data-val="Hayatım">Hayatım</button>
             </div>
           </div>
         </div>
@@ -1286,51 +1296,54 @@
             <div class="field-label"><span>1. Kart — Üst Rozet Yazısı</span></div>
             <input class="text-input" id="badgeInput" type="text" maxlength="44" value="Senin İçin Özel Hazırlandı ✨" />
             <div class="preset-chips" data-fill-target="badgeInput">
-              <button class="chip" type="button" data-val="Senin İçin Özel Hazırlandı ✨">Özel Hazırlandı ✨</button>
-              <button class="chip" type="button" data-val="Küçük Bir Gece Sırrı 🌙">Gece Sırrı 🌙</button>
-              <button class="chip" type="button" data-val="Kalbimden Sana Bir Not 💌">Kalbimden Sana 💌</button>
+              <button class="chip" type="button" data-val="Senin İçin Özel Hazırlandı ✨">Senin İçin Özel Hazırlandı ✨</button>
+              <button class="chip" type="button" data-val="Kalbimden Sana Küçük Bir Sürpriz 💌">Kalbimden Sana Bir Sürpriz 💌</button>
+              <button class="chip" type="button" data-val="Sadece Senin İçin 🌸">Sadece Senin İçin 🌸</button>
+              <button class="chip" type="button" data-val="Küçük Bir Gece Sırrı 🌙">Küçük Bir Gece Sırrı 🌙</button>
             </div>
           </div>
 
           <div class="field-group">
             <div class="field-label"><span>1. Kart — Karşılama Başlığı</span></div>
-            <input class="text-input" id="step1TitleInput" type="text" maxlength="54" value="Sana küçük bir sır var..." />
+            <input class="text-input" id="step1TitleInput" type="text" maxlength="60" value="Sana küçük bir sürprizim var..." />
             <div class="preset-chips" data-fill-target="step1TitleInput">
-              <button class="chip" type="button" data-val="Sana küçük bir sır var...">Küçük bir sır var...</button>
-              <button class="chip" type="button" data-val="Bu gece gökyüzü senin için konuşacak...">Gökyüzü konuşacak...</button>
-              <button class="chip" type="button" data-val="Bir dakikalığına dünyayı sessize al...">Dünyayı sessize al...</button>
+              <button class="chip" type="button" data-val="Sana küçük bir sürprizim var...">Sana küçük bir sürprizim var...</button>
+              <button class="chip" type="button" data-val="Bu gece gökyüzü senin için parlayacak...">Gökyüzü senin için parlayacak...</button>
+              <button class="chip" type="button" data-val="Bir dakikalığına her şeyi bırakıp buraya bak...">Bir dakikalığına buraya bak...</button>
+              <button class="chip" type="button" data-val="Kalbimden geçenleri senin için sakladım...">Kalbimden geçenleri sakladım...</button>
             </div>
           </div>
 
           <div class="field-group">
             <div class="field-label"><span>1. Kart — Karşılama Açıklaması</span></div>
-            <textarea class="text-input" id="step1Input" rows="2" maxlength="140">Burada tek bir fotoğraf bile yok; göreceğin her şey senin için satır satır kodlandı.</textarea>
+            <textarea class="text-input" id="step1Input" rows="2" maxlength="160">Burada hazır bir fotoğraf ya da şablon yok; göreceğin her harf senin için satır satır kodlandı.</textarea>
             <div class="preset-chips" data-fill-target="step1Input">
-              <button class="chip" type="button" data-val="Burada tek bir fotoğraf bile yok; göreceğin her şey senin için satır satır kodlandı.">Satır satır kodlandı</button>
-              <button class="chip" type="button" data-val="Sana sıradan bir mesaj atmak istemedim. Her harfini kalbimden geçenlerle işledim.">Sıradan mesaj değil</button>
-              <button class="chip" type="button" data-val="Mesafeler ne kadar olursa olsun, bir nefes kadar yakınında olduğumu bil istedim.">Bir nefes kadar yakın</button>
+              <button class="chip" type="button" data-val="Burada hazır bir fotoğraf ya da şablon yok; göreceğin her harf senin için satır satır kodlandı.">Senin için satır satır kodlandı</button>
+              <button class="chip" type="button" data-val="Sana sıradan bir mesaj göndermek istemedim. Yüzünde güzel bir tebessüm bırakmak için bunu hazırladım.">Yüzünde bir tebessüm için</button>
+              <button class="chip" type="button" data-val="Mesafeler ne kadar olursa olsun, kalbimin her an senin yanında olduğunu bil istedim.">Kalbim hep yanında</button>
             </div>
           </div>
         </div>
 
         <div class="studio-section">
           <div class="field-group">
-            <div class="field-label"><span>2. Kart — Dilek / Merak Yönlendirmesi</span></div>
-            <textarea class="text-input" id="step2Input" rows="2" maxlength="140">Önce gözlerini bir saniye kapatıp içinden güzel bir dilek tut, sonra yıldızlara dokun... 🌙</textarea>
+            <div class="field-label"><span>2. Kart — Dilek Adımı</span></div>
+            <textarea class="text-input" id="step2Input" rows="2" maxlength="160">Önce gözlerini bir anlığına kapatıp içinden güzel bir dilek tut, sonra devam etmek için dokun... 🌙</textarea>
             <div class="preset-chips" data-fill-target="step2Input">
-              <button class="chip" type="button" data-val="Önce gözlerini bir saniye kapatıp içinden güzel bir dilek tut, sonra yıldızlara dokun... 🌙">Bir dilek tut 🌙</button>
-              <button class="chip" type="button" data-val="Derin bir nefes al... Çünkü birazdan o nefesinle karanlığı aydınlatacaksın ✨">Karanlığı aydınlat ✨</button>
-              <button class="chip" type="button" data-val="İkimiz için güzel bir hayal kur ve hazır olduğunda ekrana dokun 💫">İkimiz için hayal kur 💫</button>
-              <button class="chip" type="button" data-val="Hayatıma girdiğin o ilk anı hatırla... Hazırsan çiçeğe yaklaşalım 🌸">İlk anı hatırla 🌸</button>
+              <button class="chip" type="button" data-val="Önce gözlerini bir anlığına kapatıp içinden güzel bir dilek tut, sonra devam etmek için dokun... 🌙">İçinden bir dilek tut 🌙</button>
+              <button class="chip" type="button" data-val="Şimdi derin bir nefes al; birazdan o nefesinle karanlığı aydınlatacaksın ✨">Nefesinle aydınlat ✨</button>
+              <button class="chip" type="button" data-val="İkimiz için güzel bir dilek tut ve hazır olduğunda ekrana dokun 💫">İkimiz için dilek tut 💫</button>
+              <button class="chip" type="button" data-val="Yüzündeki o güzel gülüşü hiç kaybetme... Hazırsan çiçeğe geçelim 🌸">Gülüşünü hiç kaybetme 🌸</button>
             </div>
           </div>
 
           <div class="field-group">
             <div class="field-label"><span>3. Kart — Üfleme Öncesi Son Çağrı</span></div>
-            <textarea class="text-input" id="step3Input" rows="2" maxlength="140">Karşındaki binlerce kod harfi senin nefesini bekliyor. Mikrofonu açıp üfleyebilir veya parmağınla rüzgâr estirebilirsin.</textarea>
+            <textarea class="text-input" id="step3Input" rows="2" maxlength="160">Karşındaki çiçek senin nefesini bekliyor. Mikrofonu açıp ekrana üfleyebilir veya parmağınla dokunarak uçurabilirsin.</textarea>
             <div class="preset-chips" data-fill-target="step3Input">
-              <button class="chip" type="button" data-val="Karşındaki binlerce kod harfi senin nefesini bekliyor. Mikrofonu açıp üfleyebilir veya parmağınla rüzgâr estirebilirsin.">Nefesini bekliyor</button>
-              <button class="chip" type="button" data-val="Şimdi bu karahindibaya hafifçe üfle; bakalım rüzgâr gökyüzüne ne fısıldayacak... 🌬️">Rüzgâr ne fısıldayacak</button>
+              <button class="chip" type="button" data-val="Karşındaki çiçek senin nefesini bekliyor. Mikrofonu açıp ekrana üfleyebilir veya parmağınla dokunarak uçurabilirsin.">Çiçek nefesini bekliyor</button>
+              <button class="chip" type="button" data-val="Şimdi karahindibaya hafifçe üfle; bakalım uçuşan harfler gökyüzüne ne yazacak... 🌬️">Gökyüzüne ne yazacak 🌬️</button>
+              <button class="chip" type="button" data-val="Hazırsan ekrana hafifçe üfle ya da parmağını çiçeğin üzerinde kaydır ✨">Hafifçe üfle veya dokun ✨</button>
             </div>
           </div>
         </div>
@@ -1344,23 +1357,24 @@
             <input class="text-input" id="letterBtnLabelInput" type="text" maxlength="32" value="Sana Özel Notu Aç" />
             <div class="preset-chips" data-fill-target="letterBtnLabelInput">
               <button class="chip" type="button" data-val="Sana Özel Notu Aç">Sana Özel Notu Aç</button>
-              <button class="chip" type="button" data-val="Gizli Mektubu Oku">Gizli Mektubu Oku</button>
               <button class="chip" type="button" data-val="Kalbimden Sana ♥">Kalbimden Sana ♥</button>
+              <button class="chip" type="button" data-val="Gizli Notu Oku 💌">Gizli Notu Oku 💌</button>
             </div>
           </div>
 
           <div class="field-group">
             <div class="field-label"><span>Finalde Açılacak Sürpriz Mektup Notu</span></div>
             <p class="field-hint">Gökyüzünde yazı oluştuktan sonra açılan mektup (boş bırakırsan mektup butonu gizlenir):</p>
-            <textarea class="text-input" id="letterBodyInput" rows="5" maxlength="550">Hayatıma kattığın güzellikler, her gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce kod harfi gibi her anımız benim için çok değerli. İyi ki varsın! 🌸</textarea>
-            <div class="example-label">Hazır mektup şablonları (dokunarak doldur):</div>
+            <textarea class="text-input" id="letterBodyInput" rows="5" maxlength="550">Hayatıma kattığın güzellikler, içimi ısıtan gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce harf gibi seninle geçen her anım benim için çok kıymetli. İyi ki hayatımdasın, iyi ki varsın! 🌸</textarea>
+            <div class="example-label">Önerilen mektup metinleri (dokunarak doldur):</div>
             <div class="preset-chips" data-fill-target="letterBodyInput">
-              <button class="chip" type="button" data-val="Hayatıma kattığın güzellikler, her gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce kod harfi gibi her anımız benim için çok değerli. İyi ki varsın! 🌸">🌸 Romantik Teşekkür</button>
-              <button class="chip" type="button" data-val="Seninle geçen her gün, karanlık bir gökyüzünün yıldızlarla dolması gibi... Nereye gidersek gidelim, o dalda hiç kopmadan kalan iki küçük tohum gibi hep yan yana kalalım. Seni çok seviyorum ♥">♥ Derin Aşk &amp; Dalda İki Tohum</button>
-              <button class="chip" type="button" data-val="Yeni yaşın sana kalbin kadar güzel anlar, yüzünden hiç eksik olmayan gülüşler getirsin. İyi ki doğdun, iyi ki yollarımız kesişti! Nice mutlu yıllarımıza ✨">🎂 Doğum Günü Kutlaması</button>
-              <button class="chip" type="button" data-val="Birlikte büyüttüğümüz her anı, paylaştığımız her kahkaha hayatımın en güzel hikayesi. Nice güzel günlere, hep el ele... 🌙">🌙 Yıldönümü Mesajı</button>
-              <button class="chip" type="button" data-val="Bazen kelimeler yetmez ama bilmeni isterim ki kalbimdeki yerin her şeyden ayrı. Yüzünde küçücük bir tebessüm olabildiysem ne mutlu bana... İyi ki hayatımdasın 💌">💌 Özlem / Tatlı Jest</button>
-              <button class="chip" type="button" data-val="">(Mektubu Kapat / Boş)</button>
+              <button class="chip" type="button" data-val="Hayatıma kattığın güzellikler, içimi ısıtan gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce harf gibi seninle geçen her anım benim için çok kıymetli. İyi ki hayatımdasın, iyi ki varsın! 🌸">🌸 İçten &amp; Romantik</button>
+              <button class="chip" type="button" data-val="Seninle geçen her gün hayatımın en güzel hediyesi. Rüzgâr ne yöne eserse essin, o dalda hiç kopmadan yan yana kalan iki küçük tohum gibi hep bir arada olalım. Seni her şeyden çok seviyorum ♥">♥ Dalda Kalan İki Tohum</button>
+              <button class="chip" type="button" data-val="Yeni yaşın sana kalbin kadar güzel günler, sağlık, huzur ve yüzünden hiç eksik olmayan gülüşler getirsin. İyi ki doğdun, iyi ki yollarımız kesişti. Nice mutlu yıllara! ✨">🎂 Doğum Günü Kutlaması</button>
+              <button class="chip" type="button" data-val="Birlikte biriktirdiğimiz her anı, paylaştığımız her gülüş hayatımın en güzel hikâyesi. İlk günkü heyecanla, nice güzel yıllarımıza... Hep el ele olalım 🌙">🌙 Yıl Dönümü Mesajı</button>
+              <button class="chip" type="button" data-val="Bazen kelimeler hissettiklerimi anlatmaya yetmiyor ama bilmeni isterim ki kalbimdeki yerin her şeyden ayrı. Yüzünde küçücük bir tebessüm olabildiysem ne mutlu bana... İyi ki varsın 💌">💌 Tatlı Bir Tebessüm</button>
+              <button class="chip" type="button" data-val="Hayatımın geri kalan her gününe seninle uyanmak, her mutluluğu seninle paylaşmak istiyorum. Ömrümün en güzel 'evet'i olur musun? ♥">💍 Evlilik Teklifi</button>
+              <button class="chip" type="button" data-val="">(Mektubu Gizle / Boş)</button>
             </div>
           </div>
 
@@ -1370,8 +1384,8 @@
             <div class="preset-chips" data-fill-target="letterSignInput">
               <button class="chip" type="button" data-val="— Senin için ✨">— Senin için ✨</button>
               <button class="chip" type="button" data-val="— Seni çok seven sevgilin ♥">— Seni çok seven sevgilin ♥</button>
-              <button class="chip" type="button" data-val="— Kalbi hep seninle atan...">— Kalbi seninle atan...</button>
-              <button class="chip" type="button" data-val="— Hep yanında olan...">— Hep yanında olan...</button>
+              <button class="chip" type="button" data-val="— Kalbi hep seninle olan ♥">— Kalbi hep seninle olan ♥</button>
+              <button class="chip" type="button" data-val="— Daima yanında olan...">— Daima yanında olan...</button>
               <button class="chip" type="button" data-val="">(İmzasız)</button>
             </div>
           </div>
@@ -1465,8 +1479,8 @@
           </div>
 
           <div class="field-group">
-            <div class="field-label"><span>Yazı Düzensizliği (Organik Eğim)</span><span class="field-val" id="irrVal">%48</span></div>
-            <input type="range" id="irrSlider" min="0" max="100" value="48" />
+            <div class="field-label"><span>Yazı Düzensizliği (Organik Eğim)</span><span class="field-val" id="irrVal">%15</span></div>
+            <input type="range" id="irrSlider" min="0" max="100" value="15" />
           </div>
 
           <div class="field-group">
@@ -1583,13 +1597,13 @@
     message: "İYİ Kİ VARSIN",
     subtitle: "Senin için satır satır kodlandı ✨",
     badgeText: "Senin İçin Özel Hazırlandı ✨",
-    step1Title: "Sana küçük bir sır var...",
-    step1Text: "Burada tek bir fotoğraf bile yok; göreceğin her şey senin için satır satır kodlandı.",
-    step2Text: "Önce gözlerini bir saniye kapatıp içinden güzel bir dilek tut, sonra yıldızlara dokun... 🌙",
-    step3Text: "Karşındaki binlerce kod harfi senin nefesini bekliyor. Mikrofonu açıp üfleyebilir veya parmağınla rüzgâr estirebilirsin.",
+    step1Title: "Sana küçük bir sürprizim var...",
+    step1Text: "Burada hazır bir fotoğraf ya da şablon yok; göreceğin her harf senin için satır satır kodlandı.",
+    step2Text: "Önce gözlerini bir anlığına kapatıp içinden güzel bir dilek tut, sonra devam etmek için dokun... 🌙",
+    step3Text: "Karşındaki çiçek senin nefesini bekliyor. Mikrofonu açıp ekrana üfleyebilir veya parmağınla dokunarak uçurabilirsin.",
     blowBtnText: "Ekrana Üfle",
     letterBtnLabel: "Sana Özel Notu Aç",
-    letterBody: "Hayatıma kattığın güzellikler, her gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce kod harfi gibi her anımız benim için çok değerli. İyi ki varsın! 🌸",
+    letterBody: "Hayatıma kattığın güzellikler, içimi ısıtan gülüşün ve varlığın için teşekkür ederim. Bu çiçekteki binlerce harf gibi seninle geçen her anım benim için çok kıymetli. İyi ki hayatımdasın, iyi ki varsın! 🌸",
     letterSign: "— Senin için ✨",
     eternalEnabled: true,
     eternalChar1: "a",
@@ -1604,7 +1618,7 @@
     customAudioUrl: "",
     customSongTitle: "",
     themeKey: "rose",
-    irregularity: 0.48,
+    irregularity: 0.15,
     textScale: 1.0,
     journeyEnabled: true
   };
@@ -1760,7 +1774,7 @@
   });
 
   // Creator draft autosave (same browser) — recipient links are never affected
-  const DRAFT_KEY = "karahindiba_studio_draft_v2";
+  const DRAFT_KEY = "karahindiba_studio_draft_v3";
   let draftTimer = null;
   function saveDraft() {
     if (state.recipientMode) return;
@@ -2836,6 +2850,8 @@
    * ========================================================================= */
   const maskCanvas = document.createElement("canvas");
   const maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
+  const textUnderlayCanvas = document.createElement("canvas");
+  const textUnderlayCtx = textUnderlayCanvas.getContext("2d");
 
   function splitSmartLines(rawMsg, portrait) {
     const clean = (rawMsg || "İYİ Kİ VARSIN").trim().replace(/\r/g, "");
@@ -2865,7 +2881,9 @@
     const W = Math.max(320, Math.floor(state.width)), H = Math.max(320, Math.floor(state.height));
     const portrait = H > W * 1.05, N = state.seedCount;
     maskCanvas.width = W; maskCanvas.height = H; maskCtx.clearRect(0, 0, W, H);
+    textUnderlayCanvas.width = W; textUnderlayCanvas.height = H; textUnderlayCtx.clearRect(0, 0, W, H);
     const lines = splitSmartLines(state.message, portrait);
+    const theme = THEMES[state.themeKey] || THEMES.rose;
 
     const drawerEl = document.getElementById("settingsDrawer");
     const drawerOpen = !portrait && W > 860 && drawerEl && drawerEl.classList.contains("open");
@@ -2873,27 +2891,28 @@
 
     let regionCx, regionCy, regionMaxW, regionMaxH;
     if (state.scene === "chat" || state.scene === "stardust" || state.scene === "lanterns") {
-      regionCx = usableW * 0.50; regionCy = H * 0.39; regionMaxW = Math.min(usableW * 0.86, 760); regionMaxH = H * 0.42;
+      regionCx = usableW * 0.50; regionCy = H * 0.38; regionMaxW = Math.min(usableW * 0.86, 760); regionMaxH = H * 0.42;
     } else if (portrait) {
-      regionCx = W * 0.52; regionCy = H * 0.32; regionMaxW = W * 0.86; regionMaxH = H * 0.34;
+      regionCx = W * 0.52; regionCy = H * 0.30; regionMaxW = W * 0.88; regionMaxH = H * 0.34;
     } else if (drawerOpen) {
-      regionCx = Math.max(W * 0.34, usableW * 0.57); regionCy = H * 0.42; regionMaxW = Math.max(300, usableW * 0.72); regionMaxH = H * 0.52;
+      regionCx = Math.max(W * 0.35, usableW * 0.58); regionCy = H * 0.39; regionMaxW = Math.max(300, usableW * 0.72); regionMaxH = H * 0.48;
     } else {
-      regionCx = W * 0.56; regionCy = H * 0.42; regionMaxW = W * 0.62; regionMaxH = H * 0.52;
+      regionCx = W * 0.58; regionCy = H * 0.39; regionMaxW = W * 0.62; regionMaxH = H * 0.48;
     }
 
     const longestChars = Math.max(...lines.map(l => l.length), 4);
-    let baseFont = Math.min(regionMaxW / (longestChars * 0.78), regionMaxH / (lines.length * 1.48));
+    let baseFont = Math.min(regionMaxW / (longestChars * 0.76), regionMaxH / (lines.length * 1.46));
     baseFont = Math.max(34, Math.min(portrait ? 84 : 114, baseFont)) * state.textScale;
 
-    maskCtx.font = `800 ${Math.round(baseFont)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
+    const fontStack = `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
+    maskCtx.font = `800 ${Math.round(baseFont)}px ${fontStack}`;
     maskCtx.textBaseline = "middle"; maskCtx.textAlign = "center";
-    const tracking = baseFont * 0.125, lineHeight = baseFont * 1.52, irr = state.irregularity;
+    const tracking = baseFont * 0.115, lineHeight = baseFont * 1.48, irr = state.irregularity;
 
     let maxMeasuredW = 10;
     const lineGlyphMetrics = lines.map(line => {
       const chars = Array.from(line);
-      const widths = chars.map(ch => ch === " " ? baseFont * 0.36 : maskCtx.measureText(ch).width);
+      const widths = chars.map(ch => ch === " " ? baseFont * 0.35 : maskCtx.measureText(ch).width);
       const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, chars.length - 1) * tracking;
       if (totalW > maxMeasuredW) maxMeasuredW = totalW;
       return { chars, widths, totalW };
@@ -2901,17 +2920,22 @@
 
     const fitRatio = maxMeasuredW > regionMaxW ? (regionMaxW / maxMeasuredW) : 1;
     const finalFont = baseFont * fitRatio, finalTracking = tracking * fitRatio, finalLineH = lineHeight * fitRatio;
-    const effIrr = finalFont < 42 ? irr * 0.65 : irr;
-    maskCtx.font = `800 ${Math.round(finalFont)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
+    const effIrr = finalFont < 46 ? irr * 0.55 : irr;
+    const fontSpec = `800 ${Math.round(finalFont)}px ${fontStack}`;
+    maskCtx.font = fontSpec;
+    textUnderlayCtx.font = fontSpec;
+    textUnderlayCtx.textBaseline = "middle";
+    textUnderlayCtx.textAlign = "center";
 
     const totalBlockH = (lines.length - 1) * finalLineH, startY = regionCy - totalBlockH * 0.5;
     const dedEl = document.getElementById("dedicationOverlay");
     if (dedEl) {
       dedEl.style.left = `${Math.round(regionCx)}px`;
-      dedEl.style.top = `${Math.round(startY + totalBlockH + finalFont * 0.85)}px`;
+      dedEl.style.top = `${Math.round(startY + totalBlockH + finalFont * 0.88)}px`;
       dedEl.textContent = state.subtitle ? state.subtitle : "";
     }
 
+    const [ur, ug, ub] = theme.stops[2] || [255, 150, 197];
     const letterBoxes = [];
     let globalCharIdx = 0;
     for (let li = 0; li < lineGlyphMetrics.length; li++) {
@@ -2924,15 +2948,29 @@
         if (ch !== " ") {
           const n1 = seededNoise(globalCharIdx * 3.1) - 0.5, n2 = seededNoise(globalCharIdx * 7.7) - 0.5;
           const n3 = seededNoise(globalCharIdx * 11.3) - 0.5, n4 = seededNoise(globalCharIdx * 17.9) - 0.5;
-          const cx = cursorX + cw * 0.5 + n4 * finalFont * 0.05 * effIrr;
-          const cy = lineY + Math.sin(globalCharIdx * 1.45) * finalFont * 0.075 * effIrr + n1 * finalFont * 0.16 * effIrr;
+          const cx = cursorX + cw * 0.5 + n4 * finalFont * 0.03 * effIrr;
+          const cy = lineY + Math.sin(globalCharIdx * 1.45) * finalFont * 0.045 * effIrr + n1 * finalFont * 0.08 * effIrr;
+          const rot = n2 * 0.12 * effIrr;
+          const sc = 1 + n3 * 0.10 * effIrr;
+
           maskCtx.save();
           maskCtx.translate(cx, cy);
-          maskCtx.rotate(n2 * 0.25 * effIrr);
-          maskCtx.scale(1 + n3 * 0.16 * effIrr, 1 + n3 * 0.16 * effIrr);
+          maskCtx.rotate(rot);
+          maskCtx.scale(sc, sc);
           maskCtx.fillStyle = "#ffffff";
           maskCtx.fillText(ch, 0, 0);
           maskCtx.restore();
+
+          textUnderlayCtx.save();
+          textUnderlayCtx.translate(cx, cy);
+          textUnderlayCtx.rotate(rot);
+          textUnderlayCtx.scale(sc, sc);
+          textUnderlayCtx.shadowColor = `rgba(${ur},${ug},${ub},0.55)`;
+          textUnderlayCtx.shadowBlur = Math.max(8, finalFont * 0.22);
+          textUnderlayCtx.fillStyle = `rgba(${ur},${ug},${ub},0.22)`;
+          textUnderlayCtx.fillText(ch, 0, 0);
+          textUnderlayCtx.restore();
+
           letterBoxes.push({ x0: cx - cw * 0.62, x1: cx + cw * 0.62, y0: cy - finalFont * 0.66, y1: cy + finalFont * 0.62 });
         }
         cursorX += cw + finalTracking;
@@ -2940,7 +2978,7 @@
     }
 
     const img = maskCtx.getImageData(0, 0, W, H).data;
-    const edgePts = [], interiorPts = [], step = 2;
+    const edgePts = [], interiorPts = [], step = finalFont < 52 ? 1 : 2;
     const minX = Math.max(step, Math.floor(regionCx - regionMaxW * 0.6)), maxX = Math.min(W - step - 1, Math.ceil(regionCx + regionMaxW * 0.6));
     const minY = Math.max(step, Math.floor(regionCy - regionMaxH * 0.72)), maxY = Math.min(H - step - 1, Math.ceil(regionCy + regionMaxH * 0.72));
 
@@ -2960,24 +2998,25 @@
 
     const reserved = (state.eternalEnabled && hasStemScene()) ? 2 : 0;
     const flyableN = Math.max(10, N - reserved);
-    const pollenQuota = Math.floor(flyableN * 0.072), textQuota = flyableN - pollenQuota;
-    const edgeQuota = Math.min(Math.floor(textQuota * 0.50), Math.max(1, textQuota - 10)), intQuota = textQuota - edgeQuota;
-    const baseGlyphScale = Math.max(0.18, Math.min(0.41, (finalFont / 148)));
+    const pollenQuota = Math.floor(flyableN * 0.048), textQuota = flyableN - pollenQuota;
+    const edgeQuota = Math.min(Math.floor(textQuota * 0.52), Math.max(1, textQuota - 10)), intQuota = textQuota - edgeQuota;
+    const baseGlyphScale = Math.max(0.18, Math.min(0.40, (finalFont / 150)));
+    const edgeJit = Math.min(0.85, finalFont * 0.013), intJit = Math.min(1.2, finalFont * 0.018);
 
     let seedIdx = reserved;
     for (let k = 0; k < edgeQuota && seedIdx < N; k++) {
       const pick = Math.floor((k * numEdgePts) / edgeQuota) % numEdgePts;
-      tX[seedIdx] = edgePts[pick * 2] + (seededNoise(seedIdx * 2.3) - 0.5) * 1.1;
-      tY[seedIdx] = edgePts[pick * 2 + 1] + (seededNoise(seedIdx * 5.1) - 0.5) * 1.1;
-      tRole[seedIdx] = 0; tScale[seedIdx] = baseGlyphScale * (0.94 + seededNoise(seedIdx * 9.7) * 0.16);
+      tX[seedIdx] = edgePts[pick * 2] + (seededNoise(seedIdx * 2.3) - 0.5) * edgeJit;
+      tY[seedIdx] = edgePts[pick * 2 + 1] + (seededNoise(seedIdx * 5.1) - 0.5) * edgeJit;
+      tRole[seedIdx] = 0; tScale[seedIdx] = baseGlyphScale * (0.94 + seededNoise(seedIdx * 9.7) * 0.14);
       seedIdx++;
     }
     const sourcePts = numIntPts > 20 ? interiorPts : edgePts, sourceCount = sourcePts.length >> 1;
     for (let k = 0; k < intQuota && seedIdx < N; k++) {
       const pick = (Math.floor((k * sourceCount) / intQuota) + (k % 7) * 7919) % sourceCount;
-      tX[seedIdx] = sourcePts[pick * 2] + (seededNoise(seedIdx * 4.7) - 0.5) * 1.6;
-      tY[seedIdx] = sourcePts[pick * 2 + 1] + (seededNoise(seedIdx * 8.3) - 0.5) * 1.6;
-      tRole[seedIdx] = 1; tScale[seedIdx] = baseGlyphScale * (0.86 + seededNoise(seedIdx * 6.1) * 0.22);
+      tX[seedIdx] = sourcePts[pick * 2] + (seededNoise(seedIdx * 4.7) - 0.5) * intJit;
+      tY[seedIdx] = sourcePts[pick * 2 + 1] + (seededNoise(seedIdx * 8.3) - 0.5) * intJit;
+      tRole[seedIdx] = 1; tScale[seedIdx] = baseGlyphScale * (0.86 + seededNoise(seedIdx * 6.1) * 0.20);
       seedIdx++;
     }
     let attempts = 0;
@@ -3035,8 +3074,11 @@
     if (state.journeyStep === 0) {
       orb.textContent = "💌";
       badge.textContent = state.badgeText || "Senin İçin Özel Hazırlandı ✨";
-      const baseTitle = state.step1Title || "Sana küçük bir sır var...";
-      title.textContent = rec ? `${rec}, ${baseTitle.charAt(0).toLowerCase()}${baseTitle.slice(1)}` : baseTitle;
+      const baseTitle = (state.step1Title || "Sana küçük bir sürprizim var...").trim();
+      const alreadyHasName = rec && baseTitle.toLocaleLowerCase("tr-TR").startsWith(rec.toLocaleLowerCase("tr-TR"));
+      title.textContent = (rec && !alreadyHasName)
+        ? `${rec}, ${baseTitle.charAt(0).toLocaleLowerCase("tr-TR")}${baseTitle.slice(1)}`
+        : baseTitle;
       desc.textContent = state.step1Text || DEFAULTS.step1Text;
       btnIcon.textContent = "✨"; btnText.textContent = "Sürprizi Aç";
     } else if (state.journeyStep === 1) {
@@ -3270,7 +3312,7 @@
         }
       } else if (st === 2) {
         settledCount++;
-        const drift = tRole[i] === 2 ? 7.5 : 0.45;
+        const drift = tRole[i] === 2 ? 7.0 : 0.28;
         const gx = tX[i] + Math.cos(t * 1.4 + pPhase[i]) * drift, gy = tY[i] + Math.sin(t * 1.7 + pPhase[i]) * drift;
         pVx[i] += (gx - pX[i]) * 26.0 * dt; pVy[i] += (gy - pY[i]) * 26.0 * dt;
         const damp = Math.pow(0.012, dt);
@@ -3391,12 +3433,19 @@
     }
 
     ctx.globalCompositeOperation = "source-over";
+    let settledLetterCount = 0;
+    for (let i = 0; i < N; i++) if (pState[i] === 2 && tRole[i] !== 2) settledLetterCount++;
+    const settledFillRatio = Math.min(1, settledLetterCount / Math.max(1, N * 0.65));
+    if (settledFillRatio > 0.12 && textUnderlayCanvas.width > 0) {
+      ctx.globalAlpha = (settledFillRatio - 0.12) * 0.95;
+      ctx.drawImage(textUnderlayCanvas, 0, 0, W, H);
+    }
     const numStops = theme.stops.length;
     for (let i = 0; i < N; i++) {
       if (pState[i] === 2 && tRole[i] !== 2) {
         const sx = pChar[i] * CELL_PX, sy = (numStops + pTextColor[i]) * CELL_PX;
         const drawSize = CELL_PX * tScale[i] * (1 + pEnergy[i] * 0.22), half = drawSize * 0.5;
-        ctx.globalAlpha = Math.min(1, (tRole[i] === 0 ? 0.96 : 0.84) + pEnergy[i] * 0.15);
+        ctx.globalAlpha = Math.min(1, (tRole[i] === 0 ? 0.98 : 0.90) + pEnergy[i] * 0.12);
         ctx.drawImage(atlasCanvas, sx, sy, CELL_PX, CELL_PX, pX[i] - half, pY[i] - half, drawSize, drawSize);
       }
     }
@@ -3905,7 +3954,7 @@
       card.classList.toggle("active", card.getAttribute("data-theme") === state.themeKey);
       card.addEventListener("click", () => {
         const tk = card.getAttribute("data-theme");
-        if (THEMES[tk]) { state.themeKey = tk; themeCards.forEach(c => c.classList.toggle("active", c === card)); applyThemeCss(); }
+        if (THEMES[tk]) { state.themeKey = tk; themeCards.forEach(c => c.classList.toggle("active", c === card)); applyThemeCss(); sampleTextTargets(); }
       });
     });
 
@@ -3986,6 +4035,13 @@
     });
     document.getElementById("settingsCloseBtn").addEventListener("click", closeSettings);
     backdrop.addEventListener("click", closeSettings);
+    document.getElementById("resetStudioBtn").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem("karahindiba_studio_draft_v2");
+      } catch (_) {}
+      window.location.reload();
+    });
 
     if (state.customAudioUrl) {
       const customOpt = document.getElementById("customTrackOpt");
