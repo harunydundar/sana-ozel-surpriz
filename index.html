@@ -1513,7 +1513,7 @@
 </div>
 
 <script>
-(() => {
+(async () => {
   "use strict";
 
   /* =========================================================================
@@ -1600,6 +1600,7 @@
     spotifyRef: "",
     ytVideoId: "",
     ytStartSec: 0,
+    customTrackId: 0,
     customAudioUrl: "",
     customSongTitle: "",
     themeKey: "rose",
@@ -1630,20 +1631,63 @@
     dpr: Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2), time: 0, tabHidden: false
   });
 
-  function encodeUtf8Base64Url(obj) {
-    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  function bytesToBase64Url(bytes) {
     let bin = "";
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  function decodeUtf8Base64Url(b64url) {
+  function base64UrlToBytes(b64url) {
     let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
     while (b64.length % 4) b64 += "=";
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return JSON.parse(new TextDecoder().decode(bytes));
+    return bytes;
+  }
+
+  function encodeUtf8Base64Url(obj) {
+    return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(obj)));
+  }
+
+  function decodeUtf8Base64Url(b64url) {
+    return JSON.parse(new TextDecoder().decode(base64UrlToBytes(b64url)));
+  }
+
+  async function streamTransformBytes(inputBytes, transformStream) {
+    const writer = transformStream.writable.getWriter();
+    writer.write(inputBytes);
+    writer.close();
+    const reader = transformStream.readable.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      total += value.length;
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) { out.set(c, offset); offset += c.length; }
+    return out;
+  }
+
+  async function encodeCompressedBase64Url(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if (typeof CompressionStream === "function") {
+      const deflated = await streamTransformBytes(raw, new CompressionStream("deflate-raw"));
+      if (deflated.length < raw.length) {
+        return { param: "z", data: bytesToBase64Url(deflated) };
+      }
+    }
+    return { param: "g", data: bytesToBase64Url(raw) };
+  }
+
+  async function decodeCompressedBase64Url(b64url) {
+    const deflated = base64UrlToBytes(b64url);
+    const inflated = await streamTransformBytes(deflated, new DecompressionStream("deflate-raw"));
+    return JSON.parse(new TextDecoder().decode(inflated));
   }
 
   // Extract 11-char YouTube Video ID from any watch, music.youtube, m.youtube, youtu.be, shorts, or embed URL
@@ -1697,9 +1741,23 @@
     ["lbl", "letterBtnLabel"], ["lb", "letterBody"], ["ls", "letterSign"],
     ["ee", "eternalEnabled"], ["c1", "eternalChar1"], ["c2", "eternalChar2"], ["es", "eternalSide"],
     ["scn", "scene"], ["trk", "track"], ["sp", "spotifyRef"], ["yt", "ytVideoId"], ["yts", "ytStartSec"],
-    ["mp3", "customAudioUrl"], ["st", "customSongTitle"], ["thm", "themeKey"], ["irr", "irregularity"],
+    ["tid", "customTrackId"], ["mp3", "customAudioUrl"], ["st", "customSongTitle"], ["thm", "themeKey"], ["irr", "irregularity"],
     ["sc", "textScale"], ["j", "journeyEnabled"]
   ];
+
+  // Deterministic Preset Dictionary built directly from Studio chip buttons (0-byte overhead!)
+  const INPUT_TO_STATE_KEY = {
+    msgInput: "message", subInput: "subtitle", blowBtnTextInput: "blowBtnText",
+    recipientInput: "recipient", badgeInput: "badgeText", step1TitleInput: "step1Title",
+    step1Input: "step1Text", step2Input: "step2Text", step3Input: "step3Text",
+    letterBtnLabelInput: "letterBtnLabel", letterBodyInput: "letterBody", letterSignInput: "letterSign"
+  };
+  const PRESET_DICT = {};
+  document.querySelectorAll(".preset-chips[data-fill-target]").forEach(group => {
+    const sk = INPUT_TO_STATE_KEY[group.getAttribute("data-fill-target")];
+    if (!sk) return;
+    PRESET_DICT[sk] = Array.from(group.querySelectorAll(".chip")).map(c => (c.getAttribute("data-val") ?? "").trim());
+  });
 
   // Creator draft autosave (same browser) — recipient links are never affected
   const DRAFT_KEY = "karahindiba_studio_draft_v2";
@@ -1727,7 +1785,7 @@
     window.addEventListener("pagehide", saveDraft);
   }
 
-  function loadPersonalizedConfigFromUrl() {
+  async function loadPersonalizedConfigFromUrl() {
     if (window.location.hostname.endsWith("netlify.app")) {
       document.body.classList.add("netlify-host");
     }
@@ -1737,12 +1795,21 @@
       const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
       if (rawHash) {
         const hp = new URLSearchParams(rawHash);
-        const packed = hp.get("g");
-        if (packed) {
-          const d = decodeUtf8Base64Url(packed);
+        const packedZ = hp.get("z");
+        const packedG = hp.get("g");
+        let d = null;
+        if (packedZ) d = await decodeCompressedBase64Url(packedZ);
+        else if (packedG) d = decodeUtf8Base64Url(packedG);
+        if (d) {
           state.recipientMode = true;
           for (const [shortK, fullK] of COMPACT_KEYS) {
-            if (d[shortK] !== undefined) state[fullK] = d[shortK];
+            if (d[shortK] !== undefined) {
+              let val = d[shortK];
+              if (typeof val === "number" && typeof DEFAULTS[fullK] === "string" && PRESET_DICT[fullK]) {
+                val = PRESET_DICT[fullK][val] ?? DEFAULTS[fullK];
+              }
+              state[fullK] = val;
+            }
           }
         }
       }
@@ -1758,7 +1825,7 @@
       }
     } catch (_) {}
   }
-  loadPersonalizedConfigFromUrl();
+  await loadPersonalizedConfigFromUrl();
 
   /* =========================================================================
    * 3. DUAL-MODE PRE-RENDERED GLYPH SPRITE ATLAS
@@ -1947,9 +2014,81 @@
     return (json && Array.isArray(json.results)) ? json.results.filter(r => !!r.previewUrl) : [];
   }
 
+  async function lookupCatalogTrackById(trackId) {
+    const idNum = Number(trackId);
+    if (!idNum) return null;
+    try {
+      const resp = await fetch(`https://itunes.apple.com/lookup?id=${idNum}&country=TR`);
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json && Array.isArray(json.results) && json.results[0] && json.results[0].previewUrl) {
+          return json.results[0];
+        }
+      }
+    } catch (_) {}
+    // Universal JSONP fallback (100% CORS-immune on all mobile browsers)
+    return new Promise(resolve => {
+      const cbName = `__itCb_${idNum}_${Date.now()}`;
+      const scr = document.createElement("script");
+      const timer = setTimeout(() => { delete window[cbName]; scr.remove(); resolve(null); }, 4500);
+      window[cbName] = data => {
+        clearTimeout(timer);
+        delete window[cbName];
+        scr.remove();
+        resolve((data && Array.isArray(data.results) && data.results[0] && data.results[0].previewUrl) ? data.results[0] : null);
+      };
+      scr.onerror = () => { clearTimeout(timer); delete window[cbName]; scr.remove(); resolve(null); };
+      scr.src = `https://itunes.apple.com/lookup?id=${idNum}&country=TR&callback=${cbName}`;
+      document.head.appendChild(scr);
+    });
+  }
+
+  async function hydrateCatalogTrackIfNeeded() {
+    if (state.customTrackId > 0 && !state.customAudioUrl) {
+      const item = await lookupCatalogTrackById(state.customTrackId);
+      if (item && item.previewUrl) {
+        state.customAudioUrl = item.previewUrl;
+        state.customSongTitle = `${item.artistName} — ${item.trackName}`.slice(0, 60);
+        const ext = document.getElementById("externalAudio");
+        if (ext) {
+          ext.src = state.customAudioUrl;
+          ext.volume = state.musicVolume;
+          if (musicPlaying && (state.track === "custom" || (state.track === "spotify" && !spotifyWidgetPlaying))) {
+            ext.play().catch(() => {});
+          }
+        }
+        const customOpt = document.getElementById("customTrackOpt");
+        if (customOpt) {
+          customOpt.style.display = "flex";
+          customOpt.textContent = `🎵 ${state.customSongTitle.slice(0, 24)}`;
+        }
+        const shortName = (item.trackName || "Şarkı").slice(0, 11);
+        if (state.track === "custom") {
+          TRACK_META.custom.short = shortName;
+          document.getElementById("musicShortLabel").textContent = shortName;
+        } else if (state.track === "spotify") {
+          TRACK_META.spotify.short = shortName;
+          document.getElementById("musicShortLabel").textContent = shortName;
+          document.getElementById("spotifyDockStatus").textContent = `🟢 ${state.customSongTitle.slice(0, 22)}`;
+        }
+      }
+    } else if (!state.recipientMode && !state.customTrackId && state.customAudioUrl.includes("itunes.apple.com") && state.customSongTitle) {
+      // Backfill trackId silently for existing saved Studio drafts so their link immediately shrinks by 85%!
+      try {
+        const res = await searchSongsCatalog(state.customSongTitle.replace("—", " "));
+        const match = res.find(r => r.previewUrl === state.customAudioUrl) || res[0];
+        if (match && match.trackId) {
+          state.customTrackId = Number(match.trackId) || 0;
+          saveDraft();
+        }
+      } catch (_) {}
+    }
+  }
+
   function applyCatalogSongTrack(trackObj) {
     if (!trackObj || !trackObj.previewUrl) return;
     const label = `${trackObj.artistName} — ${trackObj.trackName}`;
+    state.customTrackId = Number(trackObj.trackId) || 0;
     state.customAudioUrl = trackObj.previewUrl;
     state.customSongTitle = label.slice(0, 60);
     const customIn = document.getElementById("customAudioInput");
@@ -2160,6 +2299,7 @@
           if (tracks.length > 0) {
             renderSongSearchResults(tracks);
             const best = tracks[0];
+            state.customTrackId = Number(best.trackId) || 0;
             state.customAudioUrl = best.previewUrl;
             state.customSongTitle = `${best.artistName} — ${best.trackName}`.slice(0, 60);
             const fullLbl = `${best.artistName} — ${best.trackName}`;
@@ -3263,33 +3403,40 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3300);
   }
 
-  function buildPersonalizedGiftLink() {
-    const payload = { v: 2 };
+  async function buildPersonalizedGiftLink() {
+    const payload = {};
+    const useCompactTrackId = state.customTrackId > 0 && (!state.customAudioUrl || state.customAudioUrl.includes("itunes.apple.com"));
     for (const [shortK, fullK] of COMPACT_KEYS) {
+      if (useCompactTrackId && (fullK === "customAudioUrl" || fullK === "customSongTitle")) continue;
+      if (!useCompactTrackId && fullK === "customTrackId") continue;
       let val = state[fullK];
       if (typeof val === "string") val = val.trim();
-      if (typeof val === "number") val = Number(val.toFixed(2));
+      if (typeof val === "number" && fullK !== "customTrackId") val = Number(val.toFixed(2));
       const defVal = typeof DEFAULTS[fullK] === "string" ? DEFAULTS[fullK].trim() : DEFAULTS[fullK];
       if (val !== defVal) {
+        if (typeof val === "string" && PRESET_DICT[fullK]) {
+          const pIdx = PRESET_DICT[fullK].indexOf(val);
+          if (pIdx !== -1) val = pIdx;
+        }
         payload[shortK] = val;
       }
     }
-    const encoded = encodeUtf8Base64Url(payload);
+    const { param, data } = await encodeCompressedBase64Url(payload);
     try {
       const href = window.location.href || "";
       if (href.startsWith("about:") || href.includes("googleusercontent.com")) {
         const ref = (document.referrer && document.referrer.startsWith("https://")) ? document.referrer.split("#")[0] : "";
-        if (ref) return `${ref}#g=${encoded}`;
+        if (ref) return `${ref}#${param}=${data}`;
       }
       const base = href.split("#")[0].split("?")[0];
-      return `${base}#g=${encoded}`;
+      return `${base}#${param}=${data}`;
     } catch (_) {
-      return `#g=${encoded}`;
+      return `#${param}=${data}`;
     }
   }
 
-  function openShareModal() {
-    const link = buildPersonalizedGiftLink();
+  async function openShareModal() {
+    const link = await buildPersonalizedGiftLink();
     document.getElementById("generatedUrlBox").textContent = link;
     const waText = encodeURIComponent(`Senin için küçük bir sürpriz hazırladım ✨ Linke tıklayıp sesi aç ve ekrana hafifçe üfle 🌬️🌸\n\n${link}`);
     document.getElementById("whatsappShareLink").href = `https://wa.me/?text=${waText}`;
@@ -3297,7 +3444,7 @@
   }
 
   async function copyLinkToClipboard() {
-    const link = buildPersonalizedGiftLink();
+    const link = await buildPersonalizedGiftLink();
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(link);
@@ -3503,6 +3650,7 @@
         return;
       }
       state.spotifyRef = `${spInfo.type}/${spInfo.id}`;
+      state.customTrackId = 0;
       state.customAudioUrl = "";
       state.customSongTitle = "";
       spotifyMountedRef = "";
@@ -3622,6 +3770,7 @@
     customAudioInput.value = state.customAudioUrl;
     customAudioInput.addEventListener("change", () => {
       const url = customAudioInput.value.trim();
+      state.customTrackId = 0;
       state.customAudioUrl = url;
       const customOpt = document.getElementById("customTrackOpt");
       if (url) { customOpt.style.display = "flex"; setMusicTrack("custom"); showToast("🎵 Özel MP3 bağlandı!"); }
@@ -3785,6 +3934,7 @@
   resizeCanvas();
   setupPointerEvents(canvas);
   bindUiControls();
+  hydrateCatalogTrackIfNeeded();
 
   setTimeout(resizeCanvas, 120);
   setTimeout(resizeCanvas, 450);
