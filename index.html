@@ -1785,6 +1785,68 @@
     window.addEventListener("pagehide", saveDraft);
   }
 
+  // Cloud Short-Link Engine (Firebase Realtime DB + GitHub Pages 404 SPA routing -> /sana-ozel-surpriz/aylin)
+  const FIREBASE_DB_URL = "https://sana-ozel-surpriz-default-rtdb.europe-west1.firebasedatabase.app";
+  const OWNER_KEY_STORAGE = "karahindiba_owner_key_v1";
+  const TR_CHAR_MAP = { "ğ":"g","Ğ":"g","ü":"u","Ü":"u","ş":"s","Ş":"s","ı":"i","İ":"i","ö":"o","Ö":"o","ç":"c","Ç":"c" };
+
+  function getOrCreateOwnerKey() {
+    try {
+      let k = localStorage.getItem(OWNER_KEY_STORAGE);
+      if (k && k.length >= 12) return k;
+      const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+      const arr = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+      else for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+      k = Array.from(arr, b => alphabet[b % alphabet.length]).join("");
+      localStorage.setItem(OWNER_KEY_STORAGE, k);
+      return k;
+    } catch (_) {
+      return "guest" + Math.random().toString(36).slice(2, 12);
+    }
+  }
+
+  function slugifyRecipient(raw) {
+    const src = (raw || "").trim();
+    let out = "", prevDash = true;
+    for (const ch of src) {
+      const mapped = TR_CHAR_MAP[ch] || ch.toLowerCase();
+      const code = mapped.charCodeAt(0);
+      const isAlnum = (code >= 97 && code <= 122) || (code >= 48 && code <= 57);
+      if (isAlnum) {
+        out += mapped;
+        prevDash = false;
+        if (out.length >= 26) break;
+      } else if (!prevDash && out.length > 0) {
+        out += "-";
+        prevDash = true;
+      }
+    }
+    while (out.endsWith("-")) out = out.slice(0, -1);
+    return out;
+  }
+
+  function getSiteBaseDirPath() {
+    let p = window.location.pathname || "/";
+    if (p.toLowerCase().endsWith("/index.html")) p = p.slice(0, -10);
+    if (!p.endsWith("/")) p += "/";
+    return p;
+  }
+
+  function applyDecodedGiftPayload(d) {
+    if (!d || typeof d !== "object") return;
+    state.recipientMode = true;
+    for (const [shortK, fullK] of COMPACT_KEYS) {
+      if (d[shortK] !== undefined) {
+        let val = d[shortK];
+        if (typeof val === "number" && typeof DEFAULTS[fullK] === "string" && PRESET_DICT[fullK]) {
+          val = PRESET_DICT[fullK][val] ?? DEFAULTS[fullK];
+        }
+        state[fullK] = val;
+      }
+    }
+  }
+
   async function loadPersonalizedConfigFromUrl() {
     if (window.location.hostname.endsWith("netlify.app")) {
       document.body.classList.add("netlify-host");
@@ -1792,27 +1854,38 @@
     try {
       const sp = new URLSearchParams(window.location.search);
       if (sp.get("hediye") === "1") state.recipientMode = true;
+
+      // 1) Clean Short Slug Route (/sana-ozel-surpriz/aylin -> 404.html -> ?s=aylin -> history.replaceState back to /aylin)
+      const slugParam = slugifyRecipient(sp.get("s") || "");
+      if (slugParam) {
+        state.recipientMode = true;
+        try {
+          const cleanPath = getSiteBaseDirPath() + encodeURIComponent(slugParam);
+          window.history.replaceState(null, "", cleanPath);
+        } catch (_) {}
+        try {
+          const resp = await fetch(`${FIREBASE_DB_URL}/gifts/${encodeURIComponent(slugParam)}.json`);
+          if (resp.ok) {
+            const record = await resp.json();
+            if (record && record.p) {
+              applyDecodedGiftPayload(record.p);
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 2) Self-contained #z=... / #g=... hash fallback (100% backward-compatible)
       const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
-      if (rawHash) {
+      if (rawHash && !slugParam) {
         const hp = new URLSearchParams(rawHash);
         const packedZ = hp.get("z");
         const packedG = hp.get("g");
         let d = null;
         if (packedZ) d = await decodeCompressedBase64Url(packedZ);
         else if (packedG) d = decodeUtf8Base64Url(packedG);
-        if (d) {
-          state.recipientMode = true;
-          for (const [shortK, fullK] of COMPACT_KEYS) {
-            if (d[shortK] !== undefined) {
-              let val = d[shortK];
-              if (typeof val === "number" && typeof DEFAULTS[fullK] === "string" && PRESET_DICT[fullK]) {
-                val = PRESET_DICT[fullK][val] ?? DEFAULTS[fullK];
-              }
-              state[fullK] = val;
-            }
-          }
-        }
+        if (d) applyDecodedGiftPayload(d);
       }
+
       if (!state.recipientMode) loadDraft();
       CODE_CHARS[ETERNAL_SLOT_1] = (Array.from(state.eternalChar1 || "a")[0]) || "a";
       CODE_CHARS[ETERNAL_SLOT_2] = (Array.from(state.eternalChar2 || "♥")[0]) || "♥";
@@ -3403,8 +3476,8 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3300);
   }
 
-  async function buildPersonalizedGiftLink() {
-    const payload = {};
+  function collectChangedGiftPayload() {
+    const payload = { _v: 3 };
     const useCompactTrackId = state.customTrackId > 0 && (!state.customAudioUrl || state.customAudioUrl.includes("itunes.apple.com"));
     for (const [shortK, fullK] of COMPACT_KEYS) {
       if (useCompactTrackId && (fullK === "customAudioUrl" || fullK === "customSongTitle")) continue;
@@ -3421,6 +3494,47 @@
         payload[shortK] = val;
       }
     }
+    return payload;
+  }
+
+  async function trySaveShortSlugToCloud(payload) {
+    if (!FIREBASE_DB_URL || window.location.protocol === "file:") return "";
+    const ownerKey = getOrCreateOwnerKey();
+    const baseSlug = slugifyRecipient(state.recipient) || ("ozel-" + ownerKey.slice(0, 4));
+    const candidates = [
+      baseSlug,
+      `${baseSlug}-${ownerKey.slice(0, 3)}`,
+      `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`
+    ];
+    for (const slug of candidates) {
+      try {
+        const resp = await fetch(`${FIREBASE_DB_URL}/gifts/${encodeURIComponent(slug)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ p: payload, k: ownerKey })
+        });
+        if (resp.ok) {
+          const origin = window.location.origin || "";
+          const dir = getSiteBaseDirPath();
+          return `${origin}${dir}${slug}`;
+        }
+      } catch (_) {
+        break;
+      }
+    }
+    return "";
+  }
+
+  let lastGeneratedShortLink = "";
+
+  async function buildPersonalizedGiftLink() {
+    const payload = collectChangedGiftPayload();
+    const cloudShortUrl = await trySaveShortSlugToCloud(payload);
+    if (cloudShortUrl) {
+      lastGeneratedShortLink = cloudShortUrl;
+      return cloudShortUrl;
+    }
+    delete payload._v;
     const { param, data } = await encodeCompressedBase64Url(payload);
     try {
       const href = window.location.href || "";
@@ -3436,15 +3550,19 @@
   }
 
   async function openShareModal() {
-    const link = await buildPersonalizedGiftLink();
-    document.getElementById("generatedUrlBox").textContent = link;
-    const waText = encodeURIComponent(`Senin için küçük bir sürpriz hazırladım ✨ Linke tıklayıp sesi aç ve ekrana hafifçe üfle 🌬️🌸\n\n${link}`);
-    document.getElementById("whatsappShareLink").href = `https://wa.me/?text=${waText}`;
+    lastGeneratedShortLink = "";
+    const urlBox = document.getElementById("generatedUrlBox");
+    const waEl = document.getElementById("whatsappShareLink");
+    urlBox.textContent = "✨ Kişiye özel kısa linkin hazırlanıyor...";
     document.getElementById("shareModalBackdrop").classList.add("open");
+    const link = await buildPersonalizedGiftLink();
+    urlBox.textContent = link;
+    const waText = encodeURIComponent(`Senin için küçük bir sürpriz hazırladım ✨ Linke tıklayıp sesi aç ve ekrana hafifçe üfle 🌬️🌸\n\n${link}`);
+    waEl.href = `https://wa.me/?text=${waText}`;
   }
 
   async function copyLinkToClipboard() {
-    const link = await buildPersonalizedGiftLink();
+    const link = lastGeneratedShortLink || await buildPersonalizedGiftLink();
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(link);
